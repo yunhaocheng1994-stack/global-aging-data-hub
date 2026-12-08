@@ -3,20 +3,20 @@ name: Validate Data Integrity & Deploy Static JSON API to GitHub Pages
 on:
   push:
     branches: ["main"]
+  pull_request:
+    branches: ["main"]
   workflow_dispatch:
 
-permissions:
-  contents: read
-  pages: write
-  id-token: write
-
 concurrency:
-  group: "pages"
+  group: "ci-and-pages-${{ github.ref }}"
   cancel-in-progress: false
 
 jobs:
-  validate-and-build:
+  validate-data-integrity:
+    name: Validate Schema, Confidentiality & Multi-Format Parity
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -26,16 +26,43 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Install build & validation dependencies
-        run: pip install pandas pyarrow requests
+      - name: Install dependencies aligned with .agents/environment.json
+        run: pip install pandas pyarrow requests duckdb openpyxl xlrd
 
       - name: Rebuild static JSON API, JS bundle & Parquet artifacts
         run: python tools/build_dist.py
 
-      - name: Run data integrity, R25 unit & confidentiality gates
+      - name: Run data integrity, R25 mm unit, confidentiality & DuckDB gates
         run: |
           python tools/validate_repo.py
           python -m unittest discover -s tests -p "test_*.py" -v
+
+  deploy-pages:
+    name: Deploy Static API to GitHub Pages
+    runs-on: ubuntu-latest
+    needs: validate-data-integrity
+    if: github.repository == 'yunhaocheng1994-stack/global-aging-data-hub' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install build dependencies
+        run: pip install pandas pyarrow
+
+      - name: Build fresh dist/ artifacts
+        run: python tools/build_dist.py
 
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
@@ -45,13 +72,6 @@ jobs:
         with:
           path: "./dist"
 
-  deploy-pages:
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    runs-on: ubuntu-latest
-    needs: validate-and-build
-    steps:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4

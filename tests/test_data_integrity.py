@@ -2,11 +2,12 @@
 tests/test_data_integrity.py
 Unit test suite verifying schema compliance, stage alignment (tau_14pct),
 Singapore tri-denominator separation, projection isolation, R25 mm compliance,
-and Public repo confidentiality hygiene.
+DuckDB Parquet query compatibility, and Public repo confidentiality hygiene.
 """
 
 from __future__ import annotations
 
+import importlib.util
 import json
 import subprocess
 import sys
@@ -42,6 +43,23 @@ class TestGlobalAgingDataHub(unittest.TestCase):
         sgp = df_mile[df_mile["iso3"] == "SGP"].set_index("pop_scope")
         self.assertLess(float(sgp.loc["total_de_facto", "latest_65plus_pct"]), float(sgp.loc["resident_citizen_pr", "latest_65plus_pct"]))
         self.assertLess(float(sgp.loc["resident_citizen_pr", "latest_65plus_pct"]), float(sgp.loc["citizen_or_hukou", "latest_65plus_pct"]))
+
+    @unittest.skipUnless(importlib.util.find_spec("duckdb") is not None, "duckdb not installed")
+    def test_duckdb_parquet_sql_join(self) -> None:
+        import duckdb
+
+        pq_hist = (ROOT / "dist" / "parquet" / "macro_historical_panel.parquet").as_posix()
+        pq_hale = (ROOT / "dist" / "parquet" / "who_hale_unhealthy_years.parquet").as_posix()
+        q = f"""
+            SELECT h.iso3, h.year, h.pop_65plus_pct, w.unhealthy_years_age60
+            FROM '{pq_hist}' h
+            JOIN '{pq_hale}' w ON h.iso3 = w.iso3 AND h.year = w.year
+            WHERE h.iso3 IN ('CHN', 'JPN', 'SGP') AND h.year = 2023
+            ORDER BY h.iso3
+        """
+        res_df = duckdb.query(q).to_df()
+        self.assertEqual(list(res_df["iso3"]), ["CHN", "JPN", "SGP"])
+        self.assertTrue(res_df["unhealthy_years_age60"].notna().all())
 
 
 if __name__ == "__main__":
