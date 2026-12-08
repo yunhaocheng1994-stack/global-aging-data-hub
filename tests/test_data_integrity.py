@@ -57,10 +57,10 @@ class TestGlobalAgingDataHubV11(unittest.TestCase):
         self.assertEqual(int(wdi_t0.loc["SGP", "year"]), 2025)
         self.assertEqual(int(wdi_t0.loc["CHN", "year"]), 2023)
 
-        # Constant-2021 PPP column populated for post-1990 tau_14pct == 0 rows
-        self.assertTrue(pd.notna(pref.loc["JPN", "gdp_pcap_ppp_const2021"]))
-        self.assertTrue(pd.notna(pref.loc["CHN", "gdp_pcap_ppp_const2021"]))
-        self.assertTrue(pd.notna(pref.loc["SGP", "gdp_pcap_ppp_const2021"]))
+        # Constant-2021 PPP & relative-to-USA % columns populated for post-1990 tau_14pct == 0 rows
+        for iso_chk in ("JPN", "CHN", "SGP"):
+            self.assertTrue(pd.notna(pref.loc[iso_chk, "gdp_pcap_ppp_const2021"]))
+            self.assertTrue(pd.notna(pref.loc[iso_chk, "gdp_pcap_ppp_const2021_rel_usa_pct"]))
 
     def test_04_singapore_tri_denominator_and_china_dual_denominator(self) -> None:
         df_mile = pd.read_csv(ROOT / "data" / "canonical" / "aging_stage_milestones.csv")

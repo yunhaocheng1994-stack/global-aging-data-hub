@@ -387,10 +387,11 @@ def build_official_subscope_macro_rows(hist_de_facto: pd.DataFrame) -> pd.DataFr
     extra_rows: list[dict[str, Any]] = []
     macro_carry_cols = [
         "currency_lcu", "gdp_pcap_lcu", "gdp_pcap_lcu_const", "gdp_pcap_ppp_intl",
-        "gdp_pcap_ppp_const2021", "gdp_pcap_ppp_rel_usa_pct", "gdp_pcap_usd_fx",
-        "fx_lcu_per_usd", "ppp_lcu_per_intl_dollar", "hh_final_consumption_pct_gdp",
+        "gdp_pcap_ppp_const2021", "gdp_pcap_ppp_rel_usa_pct", "gdp_pcap_ppp_const2021_rel_usa_pct",
+        "gdp_pcap_usd_fx", "fx_lcu_per_usd", "ppp_lcu_per_intl_dollar", "hh_final_consumption_pct_gdp",
         "gross_national_savings_pct_gdp", "health_exp_pct_gdp", "health_oop_pct_chex",
-        "health_gov_pct_chex", "cpi_inflation_annual_pct", "real_interest_rate_pct", "urban_pop_pct",
+        "health_gov_pct_chex", "hospital_beds_per_1k", "cpi_inflation_annual_pct",
+        "real_interest_rate_pct", "urban_pop_pct",
     ]
     base_lookup = hist_de_facto.set_index(["iso3", "year"])
 
@@ -563,8 +564,16 @@ def main() -> None:
     hist_full = hist_full[lead_cols + hist_metric_cols + tail_cols].sort_values(["tier", "iso3", "pop_scope", "year"]).reset_index(drop=True)
     proj_wide = proj_wide[lead_cols + proj_metric_cols + tail_cols].sort_values(["tier", "iso3", "pop_scope", "year"]).reset_index(drop=True)
 
-    print("4/4 Fetching filtered WHO GHO (LE vs HALE at birth & age 60) & cross-checking LE against WB...")
-    who_df = fetch_who_gho()
+    existing_who_path = CANONICAL_DIR / "who_hale_unhealthy_years.csv"
+    if not args.refresh_all and existing_who_path.exists():
+        print("4/4 Loading existing WHO GHO (LE vs HALE) base & refreshing WB LE cross-check...")
+        prev_who = pd.read_csv(existing_who_path)
+        who_df = prev_who[
+            ["iso3", "year", "le_birth_who", "hale_birth_who", "unhealthy_years_birth", "le_age60_who", "hale_age60_who", "unhealthy_years_age60"]
+        ].copy()
+    else:
+        print("4/4 Fetching filtered WHO GHO (LE vs HALE at birth & age 60) & cross-checking LE against WB...")
+        who_df = fetch_who_gho()
     wb_le_ref = hist_wide[["iso3", "year", "life_expectancy_birth_wb", "t14_anchor_year", "tau_14pct"]]
     who_df = who_df.merge(wb_le_ref, on=["iso3", "year"], how="left")
     who_df["country_zh"] = who_df["iso3"].map(lambda x: COUNTRY_META[x]["name_zh"])
