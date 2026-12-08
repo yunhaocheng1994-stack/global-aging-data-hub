@@ -1,0 +1,44 @@
+{
+  "profile": "tabular-data-package",
+  "name": "global-aging-data-hub",
+  "title": "Global & China Aging Society Data Hub (Japan & Singapore Benchmarked)",
+  "version": "1.0.0",
+  "license": "CC-BY-4.0",
+  "resources": [
+    {
+      "name": "macro_historical_panel",
+      "path": "data/canonical/macro_historical_panel.csv",
+      "rows": 840
+    },
+    {
+      "name": "macro_projections_2026_2050",
+      "path": "data/canonical/macro_projections_2026_2050.csv",
+      "rows": 375
+    },
+    {
+      "name": "aging_stage_milestones",
+      "path": "data/canonical/aging_stage_milestones.csv",
+      "rows": 18
+    },
+    {
+      "name": "who_hale_unhealthy_years",
+      "path": "data/canonical/who_hale_unhealthy_years.csv",
+      "rows": 360
+    },
+    {
+      "name": "micro_institutional_benchmarks",
+      "path": "data/canonical/micro_institutional_benchmarks.csv",
+      "rows": 63
+    },
+    {
+      "name": "upper_commercial_ergonomics",
+      "path": "data/canonical/upper_commercial_ergonomics.csv",
+      "rows": 9
+    },
+    {
+      "name": "policy_events",
+      "path": "data/canonical/policy_events.json",
+      "rows": 7
+    }
+  ]
+}

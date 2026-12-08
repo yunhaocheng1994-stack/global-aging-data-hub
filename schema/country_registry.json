@@ -1,0 +1,243 @@
+{
+  "schema_version": "1.0.0",
+  "updated_at": "2026-12-08",
+  "maintainer": "cheng",
+  "reviewer": "C",
+  "description": "15-country 3-tier asymmetric panel registry for Global & China Aging Society Data Hub, enforcing explicit population denominator scopes (pop_scope) and welfare-regime archetypes.",
+  "tiers": {
+    "Tier_1_Core_Deep_Dive": {
+      "depth_code": "full_8domain_micro_subtier",
+      "description": "8大底层域全量覆盖 + 分年龄收入/净资产均值与中位数分列 + 次国家级/分制度子层 + 政策里程碑事件轴 + 上层公开商业化人机基准"
+    },
+    "Tier_2_Developed_Regime_Benchmarks": {
+      "depth_code": "standard_8domain_regime",
+      "description": "跨国标准化8大底层域时间序列面板 + 核心养老/长护/移民制度截面参数（按政治福利体制正交抽样）"
+    },
+    "Tier_3_Emerging_Aging_Counterfactuals": {
+      "depth_code": "emerging_macro_baseline",
+      "description": "轻量级宏观人口队列、生育率、抚养比、LE/HALE与人均GDP相对水位基线（专用于检验未富先老特征）"
+    }
+  },
+  "countries": [
+    {
+      "iso3": "CHN",
+      "iso2": "CN",
+      "name_zh": "中国",
+      "name_en": "China",
+      "tier": 1,
+      "currency_lcu": "CNY",
+      "welfare_regime": "代际并轨三元分化型（职工现收现付+统账结合 vs 城乡居保高补贴低待遇 + 房产净值锁死 + 家庭逆向代际输血）",
+      "role_in_study": "核心研究主体（主锚点）",
+      "default_macro_pop_scope": "total_de_facto",
+      "required_sub_tiers": [
+        "national_total",
+        "urban_employee_pension",
+        "urban_rural_resident_pension",
+        "tier1_2_metro_inflow",
+        "shrinking_county_rural_hukou"
+      ],
+      "denominator_warning": "一二线城市常住人口受年轻流动人口（3.01亿农民工）输入稀释，评估社保与养老照护属地压力须同步对照户籍人口与城乡养老金分制度口径。"
+    },
+    {
+      "iso3": "JPN",
+      "iso2": "JP",
+      "name_zh": "日本",
+      "name_en": "Japan",
+      "tier": 1,
+      "currency_lcu": "JPY",
+      "welfare_regime": "东亚社会保险残补+强制介护险型（中低年金净替代率42.4% + 介护险10%-30%共付 + 高龄延时生计就业）",
+      "role_in_study": "第一核心参照物（超老龄化终局结构、世代断层与城乡空置极化先行28年样本）",
+      "default_macro_pop_scope": "total_de_facto",
+      "required_sub_tiers": [
+        "national_total",
+        "household_2plus_age_grouped",
+        "household_single_elderly",
+        "dankai_vs_ice_age_cohort",
+        "tokyo_metro_vs_shrinking_prefectures"
+      ],
+      "denominator_warning": "日本消费与资产统计多以『世帯（家庭户，区分二人以上世帯与単身世帯）』为单位，且金融资产均值被富裕团块世代显著右偏拉高，严禁用算术均值替代中位数。"
+    },
+    {
+      "iso3": "SGP",
+      "iso2": "SG",
+      "name_zh": "新加坡",
+      "name_en": "Singapore",
+      "tier": 1,
+      "currency_lcu": "SGD",
+      "welfare_regime": "强制个人账户积累+住房资产年金化+外佣缓冲型（CPF OA/SA/MA/RA + CPF LIFE + HDB屋契回购LBS + MDW外籍家政工缓冲）",
+      "role_in_study": "第二核心参照物（华人文化圈城市态制度标杆，专用于对标中国一二线城镇职工公积金/个人养老金与存量房产变现路径）",
+      "default_macro_pop_scope": "resident_citizen_pr",
+      "required_sub_tiers": [
+        "total_de_facto_incl_non_residents",
+        "resident_citizen_pr",
+        "citizen_only",
+        "hdb_elderly_monetization",
+        "foreign_workforce_mdw_buffer"
+      ],
+      "denominator_warning": "高危口径陷阱：国际库（WB/UN）默认全口径总人口（约611万）含163.6万非居民外籍劳工，将2025年65+占比稀释至14.21%；真实养老与医疗承载池必须采用SingStat居民口径（65+占18.8%）或公民口径（65+占20.7%），且新加坡仅可对标中国城镇正规部门，严禁直接对标含1.8亿农村居保老人的中国全国均值。"
+    },
+    {
+      "iso3": "USA",
+      "iso2": "US",
+      "name_zh": "美国",
+      "name_en": "United States",
+      "tier": 2,
+      "currency_lcu": "USD",
+      "welfare_regime": "盎格鲁市场资本化+移民输血型（Social Security保底 + 401k/IRA资本市场去储蓄 + Medicare + 持续年轻移民净流入）",
+      "role_in_study": "全球基准锚点（高人均GDP标尺、鲍莫尔服务通胀母本与移民对冲抚养比参照）",
+      "default_macro_pop_scope": "total_de_facto",
+      "required_sub_tiers": ["national_total"],
+      "denominator_warning": "医疗总支出占GDP畸高（~17%），分析老年医疗负担须区分Medicare覆盖与商业长护险缺位。"
+    },
+    {
+      "iso3": "GBR",
+      "iso2": "GB",
+      "name_zh": "英国",
+      "name_en": "United Kingdom",
+      "tier": 2,
+      "currency_lcu": "GBP",
+      "welfare_regime": "贝弗里奇税筹NHS医疗+准市场化社会照护型（NHS免费医疗 vs 市政资产审查型老年社会护理）",
+      "role_in_study": "去工业化服务经济与税筹医疗/资产穿透型照护分离样本",
+      "default_macro_pop_scope": "total_de_facto",
+      "required_sub_tiers": ["national_total"],
+      "denominator_warning": "NHS医疗免费但老年长期护理（Social Care）实行严格个人净资产审查（Means-tested），与瑞典免资产审查形成对比。"
+    },
+    {
+      "iso3": "AUS",
+      "iso2": "AU",
+      "name_zh": "澳大利亚",
+      "name_en": "Australia",
+      "tier": 2,
+      "currency_lcu": "AUD",
+      "welfare_regime": "强制私营个人养老金账户+资产审查公共底线型（Superannuation雇主强制缴费 + Age Pension兜底 + 高技术移民）",
+      "role_in_study": "新加坡CPF制度在西方市场化资产配置下的镜像对照国",
+      "default_macro_pop_scope": "total_de_facto",
+      "required_sub_tiers": ["national_total"],
+      "denominator_warning": "Superannuation允许一次性提取或灵活支取，与新加坡CPF LIFE强制终身年金化形成制度对照。"
+    },
+    {
+      "iso3": "DEU",
+      "iso2": "DE",
+      "name_zh": "德国",
+      "name_en": "Germany",
+      "tier": 2,
+      "currency_lcu": "EUR",
+      "welfare_regime": "欧陆俾斯麦社会保险与法定长护险母本型（现收现付法定养老 + 1995全民强制社会长期护理保险Pflegeversicherung）",
+      "role_in_study": "制造业强国深度老龄化、高单人户比例（>41%）与长护险制度起源参照",
+      "default_macro_pop_scope": "total_de_facto",
+      "required_sub_tiers": ["national_total"],
+      "denominator_warning": "1990年两德统一存在历史统计序列结构衔接点。"
+    },
+    {
+      "iso3": "FRA",
+      "iso2": "FR",
+      "name_zh": "法国",
+      "name_en": "France",
+      "tier": 2,
+      "currency_lcu": "EUR",
+      "welfare_regime": "高替代率现收现付公共养老主导型（高公共养老支出占GDP比重 + 强延迟退休社会阻力）",
+      "role_in_study": "现收现付财政刚性兑付极限与老年相对低贫困率对照",
+      "default_macro_pop_scope": "total_de_facto",
+      "required_sub_tiers": ["national_total"],
+      "denominator_warning": "欧洲相对较高生育率缓冲了抚养比恶化斜率，但公共养老金占GDP比重长期居OECD高位。"
+    },
+    {
+      "iso3": "ITA",
+      "iso2": "IT",
+      "name_zh": "意大利",
+      "name_en": "Italy",
+      "tier": 2,
+      "currency_lcu": "EUR",
+      "welfare_regime": "南欧超老龄高公债+家庭主义非正规照护型（欧洲老龄化极值 + 养老金挤占财政 + 依赖家庭与外籍护工Badanti）",
+      "role_in_study": "低增长、高主权债务与超老龄化叠加的宏观财政压力样本",
+      "default_macro_pop_scope": "total_de_facto",
+      "required_sub_tiers": ["national_total"],
+      "denominator_warning": "正规机构长护覆盖偏低，大量依赖家庭现金补助（Indennità di accompagnamento）雇佣非正规护工。"
+    },
+    {
+      "iso3": "SWE",
+      "iso2": "SE",
+      "name_zh": "瑞典",
+      "name_en": "Sweden",
+      "tier": 2,
+      "currency_lcu": "SEK",
+      "welfare_regime": "北欧名义账户养老+市政普惠长护自付封顶型（NDC自动平衡养老金 + 职业年金ITP + Maxtaxa月自付封顶~1800元人民币免审净资产）",
+      "role_in_study": "财政彻底剥离失能尾部风险从而释放高银发文娱MPC（12.7%）的理论极值标杆",
+      "default_macro_pop_scope": "total_de_facto",
+      "required_sub_tiers": ["national_total"],
+      "denominator_warning": "Eurostat家庭预算调查（HBS）为5年波次统计。"
+    },
+    {
+      "iso3": "DNK",
+      "iso2": "DK",
+      "name_zh": "丹麦",
+      "name_en": "Denmark",
+      "tier": 2,
+      "currency_lcu": "DKK",
+      "welfare_regime": "北欧多支柱高替代率（77.1%）+市政免费居家护理+退休年龄挂钩预期寿命动态上调型",
+      "role_in_study": "70岁后主动平滑去储蓄（Active Decumulation）与日本死守本金的正向反差标杆",
+      "default_macro_pop_scope": "total_de_facto",
+      "required_sub_tiers": ["national_total"],
+      "denominator_warning": "丹麦家庭总资产统计（FORMUE11）包含庞大准强制职业养老金精算净值，同时居民按揭总杠杆亦偏高。"
+    },
+    {
+      "iso3": "KOR",
+      "iso2": "KR",
+      "name_zh": "韩国",
+      "name_en": "South Korea",
+      "tier": 2,
+      "currency_lcu": "KRW",
+      "welfare_regime": "东亚超低生育极值+晚熟公共年金致高老年贫困型（全球最低TFR + 净替代率~39% + OECD最高66+相对贫困率~40%）",
+      "role_in_study": "东亚极速老龄化（2050E 65+逼近40%）与中国『无红利新一代/灵活就业断缴』未来风险的最直接近邻警钟",
+      "default_macro_pop_scope": "total_de_facto",
+      "required_sub_tiers": ["national_total"],
+      "denominator_warning": "韩国老人家庭财富同样高度锁死于首尔及都市圈不动产（传贳制度），现金流贫困与账面房产并存。"
+    },
+    {
+      "iso3": "THA",
+      "iso2": "TH",
+      "name_zh": "泰国",
+      "name_en": "Thailand",
+      "tier": 3,
+      "currency_lcu": "THB",
+      "welfare_regime": "新兴亚洲典型『未富先老』双轨脆弱型（低人均GDP下跨入深度老龄社会 + 高非正规就业低养老金覆盖）",
+      "role_in_study": "发展中国家未富先老第一参照系（与中国老龄化斜率同步但人均GDP更低）",
+      "default_macro_pop_scope": "total_de_facto",
+      "required_sub_tiers": ["national_total"],
+      "denominator_warning": "Tier 3仅采集宏观人口、抚养比、寿命与GDP相对水位基线。"
+    },
+    {
+      "iso3": "BRA",
+      "iso2": "BR",
+      "name_zh": "巴西",
+      "name_en": "Brazil",
+      "tier": 3,
+      "currency_lcu": "BRL",
+      "welfare_regime": "拉美未富先高福利财政透支型（年轻期设定过高公共养老支出承诺，老龄化加速后引发宪制级养老金改革）",
+      "role_in_study": "发展中大国社保财政早熟承压对照样本",
+      "default_macro_pop_scope": "total_de_facto",
+      "required_sub_tiers": ["national_total"],
+      "denominator_warning": "Tier 3仅采集宏观基线序列。"
+    },
+    {
+      "iso3": "IND",
+      "iso2": "IN",
+      "name_zh": "印度",
+      "name_en": "India",
+      "tier": 3,
+      "currency_lcu": "INR",
+      "welfare_regime": "南亚人口红利期低社保覆盖反事实对照型（65+仍处于7%拐点前夕，非正规就业占绝对主体）",
+      "role_in_study": "年轻人口年龄结构与供应链劳动力转移的反事实对照基线",
+      "default_macro_pop_scope": "total_de_facto",
+      "required_sub_tiers": ["national_total"],
+      "denominator_warning": "Tier 3仅采集宏观基线序列。"
+    }
+  ],
+  "legacy_archived_countries": [
+    {
+      "iso3": "FIN",
+      "name_zh": "芬兰",
+      "note": "前序 Swarm v1.0 已通过双独立源交叉审计的微观财富/替代率/消费行完整保留于 micro_institutional_benchmarks.csv 供北欧内部交叉验证，不纳入15国年度API主面板轮询。"
+    }
+  ]
+}

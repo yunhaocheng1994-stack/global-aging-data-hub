@@ -1,0 +1,10 @@
+Creative Commons Attribution 4.0 International (CC BY 4.0) — Data Compilation & Documentation
+MIT License — ETL, Schema Validation & Static API Build Scripts
+
+Copyright (c) 2026 Maintainer (yunhaocheng1994-stack)
+
+1. Code & Build Tooling (`etl/`, `tools/`, `tests/`):
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated scripts to deal in the Software without restriction under the standard MIT License terms.
+
+2. Curated Datasets & Schema Documentation (`data/`, `dist/`, `schema/`, `docs/`):
+All underlying statistical series remain subject to the terms of their respective official primary statistical agencies (World Bank WDI, UN DESA WPP, WHO GHO, OECD, Eurostat, National Bureau of Statistics of China, Statistics Bureau of Japan / e-Stat, Singapore Department of Statistics / CPF Board / MOM / HDB). Normalized compilations, stage-alignment indices (`tau_14pct`), and metadata annotations are licensed under CC BY 4.0.
