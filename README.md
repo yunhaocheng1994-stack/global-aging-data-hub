@@ -1,4 +1,4 @@
-# Global & China Aging Society Data Hub (`global-aging-data-hub` · `v1.1.0`)
+# Global & China Aging Society Data Hub (`global-aging-data-hub` · `v1.1.1`)
 
 面向**中国老龄化社会**定量与制度研究、以**日本（超老龄化先行约 27 年的社会保险+介护险+空间极化样本）**与**新加坡（CPF 强制个人账户 + HDB 组屋屋契回购房产年金化 + 外佣照护缓冲样本）**为双核心参照物、覆盖全球 **15 个主要经济体三级非对称面板**的公开静态数据湖仓（Static Data Hub in Git & GitHub Pages）。
 
@@ -15,10 +15,10 @@
    - 历史实绩表（`1970–2025`，`is_projection=False`）与远期预测表（`2026E–2050E`，`is_projection=True`，强制打标 `⚠`）物理隔离。
    - 内置距跨入深度老龄社会（`65+ >= 14.0%`）拐点年的相对阶段年 **`tau_14pct = year - t14_anchor_year`**，以 `(iso3, pop_scope, year)` 为复合主键。筛选 **`is_preferred_pop_scope == True`** 可一键选中新加坡居民口径（`T_14 = 2019`）、中国国家统计局公报口径（`T_14 = 2021`）及日本等其余 13 国常住口径（如日本 `T_14 = 1994`），同时保留 WDI 全球统一 `total_de_facto` 口径供并排敏感性对照。
 3. **人口分母受控枚举（`pop_scope` 防外劳稀释）**：
-   - 严格区分 `total_de_facto`（含非居民外籍劳工的全口径总人口）、`total_de_facto_nbs`（中国统计局公报常住口径）、`resident_citizen_pr`（新加坡公民+PR 居民口径）、`citizen_or_hukou`（纯公民或中国户籍口径）等 12 类受控枚举。例如 2025 年新加坡全口径 `65+` 仅 `14.21%`（被 `163.6 万`非居民外籍准证人口稀释），而真实居民口径达 **`18.8%`**、纯公民口径达 **`20.7%`**。
+   - 严格区分 `total_de_facto`（含非居民外籍劳工的全口径总人口）、`total_de_facto_nbs`（中国统计局公报常住口径）、`resident_citizen_pr`（新加坡公民+PR 居民口径，**已接入 SingStat TableBuilder `M810011`/`M810091` 免密钥开放 API 覆盖 `1970–2025` 连续 56 年**）、`citizen_or_hukou`（纯公民或中国户籍口径）等 11 类受控枚举。例如 2025 年新加坡全口径 `65+` 仅 `14.21%`（被 `163.6 万`非居民外籍准证人口稀释），而真实居民口径达 **`18.78%`（约 `18.8%`）**、纯公民口径达 **`20.7%`**。
 4. **不变价三轨金额体系与微观均值/中位数物理分列**：
    - 宏观货币锚点同步提供 **Track 1 本币真值**（当年价 `gdp_pcap_lcu` + 本币不变价 `gdp_pcap_lcu_const`）、**Track 2 无量纲比值**（`% of GDP`、相对美国购买力百分比 `gdp_pcap_ppp_rel_usa_pct`）及 **Track 3 跨国购买力与汇率轨**（**2021 不变价国际元 `gdp_pcap_ppp_const2021`**、当年价国际元 `gdp_pcap_ppp_intl`、现价汇率美元 `gdp_pcap_usd_fx`）。
-   - 微观家庭财富分布强制拆分 `mean_value`、`median_value`、`mean_to_median_ratio` 与 `scale_unit`（如日本 60 岁代二人以上家庭金融资产均值 `2,026 万日元` vs 中位数 `700 万日元`，单身户均值 `1,468 万日元` vs 中位数 `210 万日元`）。
+   - 微观家庭财富分布强制拆分 `mean_value`、`median_value`、`mean_to_median_ratio` 与 `scale_unit`（如日本 60 岁代二人以上家庭金融资产均值 `2,026 万日元` vs 中位数 `700 万日元`，单身户均值 `1,468 万日元` vs 中位数 `210 万日元`），并附 `source_tier` 枚举（`official_stat_agency` / `academic_panel` / `industry_association`）便于计量脚本按信源级别一键过滤。
 
 > [!NOTE]
 > **三级事实可信度标识图例（`credibility_tag`）**
@@ -44,13 +44,13 @@ global-aging-data-hub/
 │   ├── raw/seed_v1/                      # 仓内固化的脱敏 UTF-8 微观与商业模数种子表
 │   └── canonical/                        # Git 唯一审计真值层 (6 张无 BOM UTF-8 CSV + 1 张政策 JSON)
 ├── etl/
-│   ├── fetch_seed_apis.py                # World Bank WDI (含不变价PPP) + 2050E 预测 + WHO GHO 采集
-│   └── migrate_and_curate_micro.py       # 微观原子化拆分、均值/中位数映射与 U01 mm 基准生成
+│   ├── fetch_seed_apis.py                # World Bank WDI (含不变价PPP) + 2050E + WHO GHO + SingStat 56年居民API
+│   └── migrate_and_curate_micro.py       # 微观原子化拆分、source_tier分类、均值/中位数映射与 U01 mm 基准生成
 ├── tools/
 │   ├── build_dist.py                     # 编译 manifest.json, datapackage.json 与本地/Pages dist/
 │   └── validate_repo.py                  # 六道自动化硬门禁 (GATE-01..06)
 ├── tests/
-│   └── test_data_integrity.py            # 8 项端到端回归与 DuckDB Parquet SQL 联测套件
+│   └── test_data_integrity.py            # 9 项端到端回归与 DuckDB Parquet SQL 联测套件
 └── docs/
     └── 00_全球与中国老龄化社会数据规划总纲_v1.1.md
 ```
@@ -144,7 +144,7 @@ python etl/migrate_and_curate_micro.py
 # 3. 编译根 manifest.json、schema/datapackage.json 及本地 dist/ (JSON API + aging_bundle.js + Parquet)
 python tools/build_dist.py
 
-# 4. 执行六道自动化质量门禁 (GATE-01..06) 与 8 项回归单元测试
+# 4. 执行六道自动化质量门禁 (GATE-01..06) 与 9 项回归单元测试
 python tools/validate_repo.py
 python -m unittest discover -s tests -p "test_*.py" -v
 ```

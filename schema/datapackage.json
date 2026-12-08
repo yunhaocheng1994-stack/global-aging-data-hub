@@ -2,15 +2,15 @@
   "profile": "tabular-data-package",
   "name": "global-aging-data-hub",
   "title": "Global & China Aging Society Data Hub (Japan & Singapore Benchmarked)",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "updated_at": "2026-12-08",
-  "canonical_sha256": "3f709aaff75d5519",
+  "canonical_sha256": "6aa2d7880b989484",
   "license": "CC-BY-4.0",
   "resources": [
     {
       "name": "macro_historical_panel",
       "path": "data/canonical/macro_historical_panel.csv",
-      "rows": 860,
+      "rows": 904,
       "schema": {
         "primaryKey": [
           "iso3",
@@ -768,6 +768,18 @@
                 "🟢",
                 "🟡",
                 "⚠"
+              ]
+            }
+          },
+          {
+            "name": "source_tier",
+            "type": "string",
+            "constraints": {
+              "required": true,
+              "enum": [
+                "official_stat_agency",
+                "academic_panel",
+                "industry_association"
               ]
             }
           },

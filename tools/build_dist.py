@@ -35,7 +35,7 @@ DIST_DIR = ROOT / "dist"
 API_DIR = DIST_DIR / "api" / "v1"
 COUNTRIES_API_DIR = API_DIR / "countries"
 PARQUET_DIR = DIST_DIR / "parquet"
-HUB_VERSION = "1.1.0"
+HUB_VERSION = "1.1.1"
 
 
 def get_deterministic_timestamps() -> tuple[str, str]:
@@ -73,7 +73,11 @@ def clean_records(df: pd.DataFrame) -> list[dict[str, Any]]:
     return cleaned
 
 
-def infer_frictionless_fields(df: pd.DataFrame, allowed_scopes: list[str]) -> list[dict[str, Any]]:
+def infer_frictionless_fields(
+    df: pd.DataFrame,
+    allowed_scopes: list[str],
+    allowed_source_tiers: list[str],
+) -> list[dict[str, Any]]:
     fields = []
     for col in df.columns:
         dtype = str(df[col].dtype).lower()
@@ -88,6 +92,8 @@ def infer_frictionless_fields(df: pd.DataFrame, allowed_scopes: list[str]) -> li
         f_obj: dict[str, Any] = {"name": col, "type": ftype}
         if col == "pop_scope":
             f_obj["constraints"] = {"required": True, "enum": allowed_scopes}
+        elif col == "source_tier":
+            f_obj["constraints"] = {"required": True, "enum": allowed_source_tiers}
         elif col == "credibility_tag":
             f_obj["constraints"] = {"required": True, "enum": ["🟢", "🟡", "⚠"]}
         fields.append(f_obj)
@@ -126,6 +132,7 @@ def main() -> None:
         policy_data = json.load(f)
 
     allowed_scopes: list[str] = ind_cat["allowed_pop_scopes"]
+    allowed_source_tiers: list[str] = ind_cat.get("allowed_source_tiers", ["official_stat_agency", "academic_panel", "industry_association"])
 
     df_hist = pd.read_csv(CANONICAL_DIR / "macro_historical_panel.csv")
     df_proj = pd.read_csv(CANONICAL_DIR / "macro_projections_2026_2050.csv")
@@ -256,37 +263,37 @@ def main() -> None:
                 "name": "macro_historical_panel",
                 "path": "data/canonical/macro_historical_panel.csv",
                 "rows": len(df_hist),
-                "schema": {"primaryKey": ["iso3", "pop_scope", "year"], "fields": infer_frictionless_fields(df_hist, allowed_scopes)},
+                "schema": {"primaryKey": ["iso3", "pop_scope", "year"], "fields": infer_frictionless_fields(df_hist, allowed_scopes, allowed_source_tiers)},
             },
             {
                 "name": "macro_projections_2026_2050",
                 "path": "data/canonical/macro_projections_2026_2050.csv",
                 "rows": len(df_proj),
-                "schema": {"primaryKey": ["iso3", "pop_scope", "year"], "fields": infer_frictionless_fields(df_proj, allowed_scopes)},
+                "schema": {"primaryKey": ["iso3", "pop_scope", "year"], "fields": infer_frictionless_fields(df_proj, allowed_scopes, allowed_source_tiers)},
             },
             {
                 "name": "aging_stage_milestones",
                 "path": "data/canonical/aging_stage_milestones.csv",
                 "rows": len(df_mile),
-                "schema": {"primaryKey": ["iso3", "pop_scope"], "fields": infer_frictionless_fields(df_mile, allowed_scopes)},
+                "schema": {"primaryKey": ["iso3", "pop_scope"], "fields": infer_frictionless_fields(df_mile, allowed_scopes, allowed_source_tiers)},
             },
             {
                 "name": "who_hale_unhealthy_years",
                 "path": "data/canonical/who_hale_unhealthy_years.csv",
                 "rows": len(df_who),
-                "schema": {"primaryKey": ["iso3", "pop_scope", "year"], "fields": infer_frictionless_fields(df_who, allowed_scopes)},
+                "schema": {"primaryKey": ["iso3", "pop_scope", "year"], "fields": infer_frictionless_fields(df_who, allowed_scopes, allowed_source_tiers)},
             },
             {
                 "name": "micro_institutional_benchmarks",
                 "path": "data/canonical/micro_institutional_benchmarks.csv",
                 "rows": len(df_micro),
-                "schema": {"primaryKey": ["record_id"], "fields": infer_frictionless_fields(df_micro, allowed_scopes)},
+                "schema": {"primaryKey": ["record_id"], "fields": infer_frictionless_fields(df_micro, allowed_scopes, allowed_source_tiers)},
             },
             {
                 "name": "upper_commercial_ergonomics",
                 "path": "data/canonical/upper_commercial_ergonomics.csv",
                 "rows": len(df_upper),
-                "schema": {"primaryKey": ["benchmark_id"], "fields": infer_frictionless_fields(df_upper, allowed_scopes)},
+                "schema": {"primaryKey": ["benchmark_id"], "fields": infer_frictionless_fields(df_upper, allowed_scopes, allowed_source_tiers)},
             },
             {
                 "name": "policy_events",
@@ -383,7 +390,7 @@ def main() -> None:
     write_json(API_DIR / "index.json", {**manifest, "pages_built_at": build_ts})
 
     manifest_kb = (ROOT / "manifest.json").stat().st_size / 1024.0
-    print(f"BUILD v1.1.0 COMPLETE! manifest.json size: {manifest_kb:.2f} KB (<20.0 KB ceiling).")
+    print(f"BUILD v{HUB_VERSION} COMPLETE! manifest.json size: {manifest_kb:.2f} KB (<20.0 KB ceiling).")
 
 
 if __name__ == "__main__":

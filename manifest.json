@@ -1,8 +1,8 @@
 {
   "hub_name": "global-aging-data-hub",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "updated_at": "2026-12-08",
-  "canonical_sha256": "3f709aaff75d5519",
+  "canonical_sha256": "6aa2d7880b989484",
   "visibility": "public_zero_confidential_secrets",
   "manifest_size_ceiling_kb": 20.0,
   "purpose": "China aging society dual-layer data hub benchmarked primarily against Japan & Singapore across a 15-country 3-tier global panel.",
@@ -39,10 +39,10 @@
       "FIN"
     ],
     "record_counts": {
-      "macro_historical_1970_2025_rows": 860,
+      "macro_historical_1970_2025_rows": 904,
       "macro_projections_2026_2050_rows": 375,
       "stage_milestones_rows": 18,
-      "stage_aligned_tau14_rows": 1016,
+      "stage_aligned_tau14_rows": 1046,
       "who_hale_unhealthy_years_rows": 360,
       "micro_institutional_benchmarks_rows": 74,
       "upper_commercial_ergonomics_rows": 12,

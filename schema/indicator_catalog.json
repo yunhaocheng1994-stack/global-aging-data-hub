@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.1.0",
+  "schema_version": "1.1.1",
   "updated_at": "2026-12-08",
   "architecture": "Dual-Layer Universal Aging Data Hub (8 Foundational Social/Macro Domains + 1 Public Commercialization & Ergonomics Upper Layer)",
   "allowed_pop_scopes": [
@@ -14,6 +14,11 @@
     "household_single",
     "foreign_workforce_buffer",
     "physical_ergonomic_standard"
+  ],
+  "allowed_source_tiers": [
+    "official_stat_agency",
+    "academic_panel",
+    "industry_association"
   ],
   "normalization_rules": {
     "composite_primary_key": "(iso3, pop_scope, year) for time-series panels; record_id / benchmark_id / event_id with atomic 3-letter ISO-3166-1 iso3 for benchmark & policy tables.",

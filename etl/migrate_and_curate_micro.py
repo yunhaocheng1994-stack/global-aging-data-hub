@@ -73,6 +73,20 @@ EXPLICIT_WEALTH_MAP: dict[tuple[str, str], dict[str, Any]] = {
 }
 
 
+INDUSTRY_ASSOCIATION_DOMAINS = {"nsouzai-kyoukai.or.jp", "koila.or.kr"}
+ACADEMIC_PANEL_DOMAINS = {"cfpsdata.pku.edu.cn", "charls.pku.edu.cn"}
+
+
+def infer_source_tier(u1: str, u2: str) -> str:
+    """Classify institutional provenance tier so econometric models can cleanly filter non-statistical-bureau rows."""
+    blob = f"{u1} {u2}".lower()
+    if any(dom in blob for dom in INDUSTRY_ASSOCIATION_DOMAINS):
+        return "industry_association"
+    if any(dom in u1.lower() for dom in ACADEMIC_PANEL_DOMAINS):
+        return "academic_panel"
+    return "official_stat_agency"
+
+
 def atomic_write_csv(df: pd.DataFrame, target: Path) -> None:
     tmp = target.with_suffix(".csv.tmp")
     df.to_csv(tmp, index=False, encoding="utf-8")
@@ -273,8 +287,7 @@ def build_micro_and_upper() -> None:
         if c_dom in ("CHN", "USA", "DEU", "GBR", "FRA", "JPN", "KOR"):
             if any(k in cat for k in ["家庭原子化", "家庭瓦解", "外包型生活基础设施", "社会化照护", "鲍莫尔", "弹性劳动力", "内需消费率", "未富先服", "产业与就业", "服务业"]):
                 dom, ind_id, scope = infer_domain_indicator_and_scope("National", cat, mname)
-                # Downgrade corporate history URL (sej.co.jp) from 🟢 to 🟡 per GATE-02 non-corporate rule
-                eff_cred = "🟡" if "sej.co.jp" in u1 else cred
+                eff_cred = cred
                 if eff_cred == "🟢" and u1.split("/")[2] == u2.split("/")[2]:
                     eff_cred = "🟡"
                 yr_match = re.findall(r"(?:19|20)\d{2}", period)
@@ -565,8 +578,14 @@ def build_micro_and_upper() -> None:
         },
     ])
 
+    for mrow in micro_rows:
+        mrow["source_tier"] = infer_source_tier(str(mrow.get("url_1", "")), str(mrow.get("url_2", "")))
+
     df_micro = pd.DataFrame(micro_rows)
     df_micro["year_ref"] = pd.array(df_micro["year_ref"].tolist(), dtype=pd.Int64Dtype())
+    # Place source_tier directly before analytical_note for clean tabular readability
+    cols_m = [c for c in df_micro.columns if c not in ("source_tier", "analytical_note")] + ["source_tier", "analytical_note"]
+    df_micro = df_micro[cols_m]
     df_upper = pd.DataFrame(upper_rows)
 
     atomic_write_csv(df_micro, CANONICAL_DIR / "micro_institutional_benchmarks.csv")

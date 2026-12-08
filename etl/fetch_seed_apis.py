@@ -79,23 +79,7 @@ WB_PROJECTION_INDICATORS = {
     "SP.DYN.LE00.IN": ("life_expectancy_birth_wb", "D01", "years"),
 }
 
-# Verified official dual-source sub-scope series for SGP Residents (SingStat & MOH) and CHN NBS Communiqués (NBS & NHC)
-SGP_RESIDENT_OFFICIAL_SERIES = [
-    # (year, pop_total_residents, pop_65plus_pct, tfr_resident)
-    (1990, 2735900, 6.0, 1.83),
-    (1999, 3229700, 7.2, 1.47),
-    (2000, 3273400, 7.2, 1.60),
-    (2010, 3771700, 9.0, 1.15),
-    (2015, 3902700, 11.8, 1.24),
-    (2019, 4026200, 14.4, 1.14),
-    (2020, 4044200, 15.2, 1.10),
-    (2021, 3986800, 16.0, 1.12),
-    (2022, 4073200, 16.6, 1.04),
-    (2023, 4149300, 17.3, 0.97),
-    (2024, 4180900, 18.0, 0.97),
-    (2025, 4204500, 18.8, 0.87),
-]
-
+# Official CHN NBS Census & Annual Statistical Communiqués sub-scope anchor series (SGP Residents fetched live via SingStat TableBuilder API)
 CHN_NBS_OFFICIAL_SERIES = [
     # (year, pop_total_persons, pop_65plus_pct) — NBS National Censuses & Annual Statistical Communiqués
     (2000, 1267430000, 7.0),
@@ -107,6 +91,86 @@ CHN_NBS_OFFICIAL_SERIES = [
     (2024, 1408280000, 15.60),
     (2025, 1404890000, 15.90),
 ]
+
+SINGSTAT_HEADERS = {"User-Agent": "Mozilla/5.0"}
+
+
+def fetch_singstat_table(resource_id: str) -> dict[str, dict[int, float]]:
+    """Fetch a SingStat TableBuilder open JSON table and return {seriesNo: {year: float}}."""
+    url = f"https://tablebuilder.singstat.gov.sg/api/table/tabledata/{resource_id}"
+    payload: dict[str, Any] = {}
+    for attempt in range(3):
+        try:
+            resp = requests.get(url, headers=SINGSTAT_HEADERS, timeout=25)
+            resp.raise_for_status()
+            payload = resp.json()
+            break
+        except Exception as exc:
+            if attempt == 2:
+                raise RuntimeError(f"SingStat TableBuilder fetch failed on {resource_id}: {exc}") from exc
+            time.sleep(1.5 * (attempt + 1))
+
+    out: dict[str, dict[int, float]] = {}
+    for row in payload.get("Data", {}).get("row", []):
+        sno = str(row.get("seriesNo", "")).strip()
+        ymap: dict[int, float] = {}
+        for col in row.get("columns", []):
+            k = str(col.get("key", "")).strip()
+            v = str(col.get("value", "")).strip()
+            if k.isdigit() and v and v.lower() not in {"na", "n.a.", "-"}:
+                try:
+                    ymap[int(k)] = float(v)
+                except ValueError:
+                    pass
+        if sno:
+            out[sno] = ymap
+    return out
+
+
+def fetch_singstat_resident_series() -> list[dict[str, Any]]:
+    """Fetch live 1970-2025 Singapore Residents (Citizens + PRs) demographic & fertility panel from SingStat M810011 & M810091."""
+    m11 = fetch_singstat_table("M810011")
+    time.sleep(0.20)
+    m91 = fetch_singstat_table("M810091")
+
+    tot_map = m11.get("1", {})
+    age_0_14_keys = ["1.1", "1.2", "1.3"]
+    age_15_64_keys = [f"1.{i}" for i in range(4, 14)]
+    age_65p_map = m11.get("1.20", {})
+    age_80p_map = m11.get("1.23", {})
+    tfr_map = m91.get("1", {})
+    cbr_map = m91.get("4", {})
+
+    rows: list[dict[str, Any]] = []
+    for yr in range(1970, 2026):
+        tot = tot_map.get(yr)
+        p65_cnt = age_65p_map.get(yr)
+        if not tot or p65_cnt is None:
+            continue
+        p0_14_cnt = sum(m11.get(k, {}).get(yr, 0.0) for k in age_0_14_keys)
+        p15_64_cnt = sum(m11.get(k, {}).get(yr, 0.0) for k in age_15_64_keys)
+        p80_cnt = age_80p_map.get(yr)
+
+        p65_pct = round((p65_cnt / tot) * 100.0, 2)
+        p0_14_pct = round((p0_14_cnt / tot) * 100.0, 2) if p0_14_cnt > 0 else None
+        p15_64_pct = round((p15_64_cnt / tot) * 100.0, 2) if p15_64_cnt > 0 else None
+        p80_pct = round((p80_cnt / tot) * 100.0, 2) if p80_cnt is not None else None
+        oadr = round((p65_cnt / p15_64_cnt) * 100.0, 2) if p15_64_cnt > 0 else None
+
+        rows.append({
+            "year": yr,
+            "pop_total": float(tot),
+            "pop_0_14_pct": p0_14_pct,
+            "pop_15_64_pct": p15_64_pct,
+            "pop_65plus_pct": p65_pct,
+            "pop_80plus_pct": p80_pct,
+            "old_age_dependency_ratio": oadr,
+            "tfr_births_per_woman": round(tfr_map[yr], 2) if yr in tfr_map else None,
+            "crude_birth_rate_per_1k": round(cbr_map[yr], 2) if yr in cbr_map else None,
+        })
+    if len(rows) < 50:
+        raise RuntimeError(f"SingStat live fetch returned unexpectedly few resident rows: {len(rows)}")
+    return rows
 
 
 def atomic_write_csv(df: pd.DataFrame, target: Path) -> None:
@@ -382,8 +446,8 @@ def compute_stage_milestones(hist_de_facto: pd.DataFrame, proj_de_facto: pd.Data
     return df_m
 
 
-def build_official_subscope_macro_rows(hist_de_facto: pd.DataFrame) -> pd.DataFrame:
-    """Create (iso3, pop_scope, year) rows for SGP resident_citizen_pr (T_14=2019) and CHN total_de_facto_nbs (T_14=2021)."""
+def build_official_subscope_macro_rows(hist_de_facto: pd.DataFrame, sgp_live_rows: list[dict[str, Any]]) -> pd.DataFrame:
+    """Create (iso3, pop_scope, year) rows for live SingStat SGP resident_citizen_pr (1970-2025, T_14=2019) and CHN total_de_facto_nbs (T_14=2021)."""
     extra_rows: list[dict[str, Any]] = []
     macro_carry_cols = [
         "currency_lcu", "gdp_pcap_lcu", "gdp_pcap_lcu_const", "gdp_pcap_ppp_intl",
@@ -395,7 +459,8 @@ def build_official_subscope_macro_rows(hist_de_facto: pd.DataFrame) -> pd.DataFr
     ]
     base_lookup = hist_de_facto.set_index(["iso3", "year"])
 
-    for yr, pop_res, p65, tfr in SGP_RESIDENT_OFFICIAL_SERIES:
+    for srow in sgp_live_rows:
+        yr = int(srow["year"])
         rec: dict[str, Any] = {
             "iso3": "SGP",
             "country_zh": "新加坡",
@@ -407,11 +472,16 @@ def build_official_subscope_macro_rows(hist_de_facto: pd.DataFrame) -> pd.DataFr
             "t14_is_projected": False,
             "tau_14pct": yr - 2019,
             "is_projection": False,
-            "pop_total": float(pop_res),
-            "pop_65plus_pct": float(p65),
-            "tfr_births_per_woman": float(tfr),
-            "primary_source_1": "SingStat Population Trends (Singapore Residents = Citizens + PRs)",
-            "url_1": "https://www.singstat.gov.sg/find-data/search-by-theme/population/population-and-population-structure/latest-data",
+            "pop_total": srow["pop_total"],
+            "pop_0_14_pct": srow["pop_0_14_pct"],
+            "pop_15_64_pct": srow["pop_15_64_pct"],
+            "pop_65plus_pct": srow["pop_65plus_pct"],
+            "pop_80plus_pct": srow["pop_80plus_pct"],
+            "old_age_dependency_ratio": srow["old_age_dependency_ratio"],
+            "tfr_births_per_woman": srow["tfr_births_per_woman"],
+            "crude_birth_rate_per_1k": srow["crude_birth_rate_per_1k"],
+            "primary_source_1": "SingStat TableBuilder Open JSON API (M810011 Resident Age Structure & M810091 Fertility)",
+            "url_1": "https://tablebuilder.singstat.gov.sg/api/table/tabledata/M810011",
             "independent_source_2": "Ministry of Health Singapore (Population and Vital Statistics)",
             "url_2": "https://www.moh.gov.sg/resources-statistics",
             "credibility_tag": "🟢",
@@ -549,8 +619,10 @@ def main() -> None:
         df_t["url_2"] = ""
         df_t["credibility_tag"] = cred
 
-    # Append official preferred-denominator rows for SGP (resident_citizen_pr, T_14=2019) & CHN (total_de_facto_nbs, T_14=2021)
-    extra_subscope_df = build_official_subscope_macro_rows(hist_wide)
+    # Append live SingStat TableBuilder (M810011+M810091, 1970-2025) SGP Residents & CHN NBS official rows
+    print("3b/4 Fetching live 1970-2025 Singapore Resident series from SingStat TableBuilder API (M810011 & M810091)...")
+    sgp_live_rows = fetch_singstat_resident_series()
+    extra_subscope_df = build_official_subscope_macro_rows(hist_wide, sgp_live_rows)
     hist_full = pd.concat([hist_wide, extra_subscope_df], ignore_index=True)
 
     lead_cols = [

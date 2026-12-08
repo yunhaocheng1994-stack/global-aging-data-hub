@@ -67,6 +67,7 @@ UGC_FORBIDDEN_DOMAINS = {
     "xiaohongshu.com",
     "douyin.com",
     "tiktok.com",
+    "sej.co.jp",
 }
 
 VALID_CREDIBILITY_TAGS = {"🟢", "🟡", "⚠"}
@@ -164,6 +165,7 @@ def main() -> int:
     active_15 = {c["iso3"] for c in country_reg["countries"]}
     archived_isos = {c["iso3"] for c in country_reg.get("legacy_archived_countries", [])}
     allowed_scopes = set(ind_cat["allowed_pop_scopes"])
+    allowed_source_tiers = set(ind_cat.get("allowed_source_tiers", ["official_stat_agency", "academic_panel", "industry_association"]))
 
     # -------------------------------------------------------------------------
     # GATE-01: Public Repo Confidentiality & Session-Jargon Hygiene
@@ -293,6 +295,14 @@ def main() -> int:
     chn_scopes = set(df_mile[df_mile["iso3"] == "CHN"]["pop_scope"].unique())
     if not {"total_de_facto", "total_de_facto_nbs"}.issubset(chn_scopes):
         errors.append(f"[GATE-04] Missing CHN dual-denominator scopes in milestones: {chn_scopes}")
+
+    # Verify source_tier enum membership on micro_institutional_benchmarks.csv
+    if "source_tier" not in df_micro.columns or df_micro["source_tier"].isna().any():
+        errors.append("[GATE-04] micro_institutional_benchmarks.csv missing or null source_tier values")
+    else:
+        bad_tiers = set(df_micro["source_tier"].dropna().astype(str)) - allowed_source_tiers
+        if bad_tiers:
+            errors.append(f"[GATE-04] micro_institutional_benchmarks.csv unregistered source_tier values: {bad_tiers}")
 
     # Verify Wealth Distribution rows: split mean & median, or explicit cohort_median_only (FIN MIC_SW1_27)
     wealth_rows = df_micro[df_micro["metric_category"] == "Wealth Distribution"]
@@ -449,7 +459,7 @@ def main() -> int:
         return 1
 
     print(
-        "ALL 6 VALIDATION GATES PASSED (v1.1.0: 0 confidential leaks, BOM-free UTF-8, R25 mm clean, "
+        "ALL 6 VALIDATION GATES PASSED (v1.1.1: 0 confidential leaks, 0 corporate URLs, BOM-free UTF-8, R25 mm clean, "
         f"15 active countries + FIN archive verified, historical={len(df_hist)} rows, projections={len(df_proj)} rows, "
         f"WHO_HALE={len(df_who)} rows, milestones={len(df_mile)} rows, micro={len(df_micro)} rows, "
         f"upper={len(df_upper)} rows, policy_events={len(policy_payload['events'])} events)."

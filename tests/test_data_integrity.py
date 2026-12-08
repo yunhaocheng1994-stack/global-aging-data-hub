@@ -139,6 +139,23 @@ class TestGlobalAgingDataHubV11(unittest.TestCase):
         self.assertTrue(res_df["gdp_pcap_ppp_const2021"].notna().all())
         self.assertTrue(res_df["unhealthy_years_age60"].notna().all())
 
+    def test_09_singstat_56yr_api_and_source_tier_cleanup(self) -> None:
+        df_hist = pd.read_csv(ROOT / "data" / "canonical" / "macro_historical_panel.csv")
+        sgp_res = df_hist[(df_hist["iso3"] == "SGP") & (df_hist["pop_scope"] == "resident_citizen_pr")].sort_values("year")
+        self.assertEqual(len(sgp_res), 56)
+        self.assertEqual(int(sgp_res["year"].min()), 1970)
+        self.assertEqual(int(sgp_res["year"].max()), 2025)
+        row_2025 = sgp_res[sgp_res["year"] == 2025].iloc[0]
+        self.assertAlmostEqual(float(row_2025["pop_65plus_pct"]), 18.78, places=1)
+        self.assertAlmostEqual(float(row_2025["tfr_births_per_woman"]), 0.87, places=2)
+        self.assertTrue(pd.notna(row_2025["pop_80plus_pct"]))
+
+        df_micro = pd.read_csv(ROOT / "data" / "canonical" / "micro_institutional_benchmarks.csv")
+        self.assertIn("source_tier", df_micro.columns)
+        self.assertTrue(df_micro["source_tier"].isin({"official_stat_agency", "academic_panel", "industry_association"}).all())
+        self.assertFalse(df_micro["url_1"].astype(str).str.contains("sej.co.jp", case=False).any())
+        self.assertFalse(df_micro["url_2"].astype(str).str.contains("sej.co.jp", case=False).any())
+
 
 if __name__ == "__main__":
     unittest.main()
