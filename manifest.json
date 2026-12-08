@@ -1,15 +1,17 @@
 {
   "hub_name": "global-aging-data-hub",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "updated_at": "2026-12-08",
+  "canonical_sha256": "619e54db76702c97",
   "visibility": "public_zero_confidential_secrets",
+  "manifest_size_ceiling_kb": 20.0,
   "purpose": "China aging society dual-layer data hub benchmarked primarily against Japan & Singapore across a 15-country 3-tier global panel.",
-  "agent_routing_instructions": "AI Agents: Read this manifest.json first (<15KB). Do NOT scan all raw CSVs at once. 1) Check critical_warnings for SGP/CHN denominator traps. 2) For single-country full context, fetch dist/api/v1/countries/{ISO3}.json. 3) For same-aging-stage curves (tau_14pct = year - T_14%), fetch dist/api/v1/stage_aligned_tau14.json. 4) For Python/DuckDB panel analytics, query dist/parquet/*.parquet or data/canonical/*.csv. 5) Never mix macro_projections_2026_2050 (is_projection=true, ⚠) into historical averages.",
+  "agent_routing_instructions": "AI Agents: Read this manifest.json first (<20.0 KB ceiling). Do NOT scan all raw CSVs at once. 1) Check critical_warnings for SGP/CHN denominator traps & constant-2021 PPP rules. 2) Compiled JSON API, JS bundle & Parquet files are hosted on GitHub Pages (`github_pages_cors_base` + `pages_cors_endpoints`, NO `dist/` prefix!). 3) Canonical UTF-8 CSV/JSON truth tables & schemas are in Git (`raw_github_base` + `raw_github_canonical_endpoints`). 4) In macro_historical_panel & stage_aligned_tau14, filter `is_preferred_pop_scope == true` to use SGP Residents (T_14=2019) & CHN NBS (T_14=2021).",
   "critical_warnings": [
-    "SGP_DENOMINATOR_TRAP: World Bank total_de_facto (6.11M incl. 1.64M foreign workforce) dilutes SGP 2025 65+ share to 14.21%. Always check resident_citizen_pr (18.8%) or citizen_or_hukou (20.7%) in aging_stage_milestones & micro_institutional_benchmarks, and only benchmark SGP against China's urban formal sector (never rural resident pension elders).",
-    "MEAN_VS_MEDIAN_TRAP: Elderly household wealth is heavily right-skewed (e.g., Japan 60s 2+ household mean 2026M JPY vs median 700M JPY = 2.89x; single 60s = 6.99x). Always use median_value for purchasing power sizing.",
-    "PROJECTION_ISOLATION: All 2026E-2050E rows live in macro_projections_2026_2050 with is_projection=true and credibility_tag='⚠'.",
-    "PUBLIC_REPO_GUARDRAIL: Zero internal corporate BOM quotes, private margins, or unreleased SKUs allowed; physical engineering units strictly in mm (R25)."
+    "SGP_CHN_DENOMINATOR_TRAP: World Bank total_de_facto (6.11M incl. 1.64M foreign workforce) dilutes SGP 2025 65+ share to 14.21% (T_14=2025). Always filter `is_preferred_pop_scope == true` (or `pop_scope == 'resident_citizen_pr'` [18.8%, T_14=2019] for SGP and `'total_de_facto_nbs'` [15.9%, T_14=2021] for CHN), and only benchmark SGP against China's urban formal sector.",
+    "MEAN_VS_MEDIAN_TRAP: Elderly household wealth is heavily right-skewed (e.g., Japan 60s 2+ household mean 20.26M JPY [2,026万日元] vs median 7.00M JPY [700万日元] = 2.89x; single 60s mean 14.68M JPY [1,468万日元] vs median 2.10M JPY [210万日元] = 6.99x). Always use `median_value` with `scale_unit`.",
+    "PRICE_BASIS_AND_SPARSITY: For cross-decade `tau_14pct` comparisons, use `gdp_pcap_ppp_const2021` (constant 2021 Intl$) or same-year `gdp_pcap_ppp_rel_usa_pct`, not nominal `gdp_pcap_ppp_intl`. Note World Bank PPP series begin in 1990 (pre-1990 `tau_14pct == 0` rows for DEU/SWE/GBR/DNK/ITA are honestly null).",
+    "PROJECTION_AND_PUBLIC_GUARDRAIL: All 2026E-2050E rows live in `macro_projections_2026_2050` with `is_projection=true` and `credibility_tag='⚠'`. Zero private corporate BOMs/margins allowed; physical dimensions strictly in `mm` (R25)."
   ],
   "panel_summary": {
     "tier_1_core_full_penetration": [
@@ -37,38 +39,53 @@
       "FIN"
     ],
     "record_counts": {
-      "macro_historical_1970_2025_rows": 840,
+      "macro_historical_1970_2025_rows": 860,
       "macro_projections_2026_2050_rows": 375,
       "stage_milestones_rows": 18,
+      "stage_aligned_tau14_rows": 1016,
       "who_hale_unhealthy_years_rows": 360,
-      "micro_institutional_benchmarks_rows": 63,
-      "upper_commercial_ergonomics_rows": 9,
+      "micro_institutional_benchmarks_rows": 74,
+      "upper_commercial_ergonomics_rows": 12,
       "policy_events_count": 7
     }
   },
   "endpoints": {
-    "raw_github_base": "https://raw.githubusercontent.com/yunhaocheng1994-stack/global-aging-data-hub/main",
     "github_pages_cors_base": "https://yunhaocheng1994-stack.github.io/global-aging-data-hub",
-    "master_blueprint_doc": "docs/00_全球与中国老龄化社会数据规划总纲_v1.0.md",
-    "country_registry": "schema/country_registry.json",
-    "indicator_catalog": "schema/indicator_catalog.json",
-    "json_api_v1": {
-      "milestones": "dist/api/v1/milestones.json",
-      "stage_aligned_tau14": "dist/api/v1/stage_aligned_tau14.json",
-      "who_hale": "dist/api/v1/who_hale.json",
-      "micro_benchmarks": "dist/api/v1/micro_benchmarks.json",
-      "policy_events": "dist/api/v1/policy_events.json",
-      "upper_ergonomics": "dist/api/v1/upper_ergonomics.json",
-      "per_country_template": "dist/api/v1/countries/{ISO3}.json"
+    "pages_cors_endpoints": {
+      "index": "api/v1/index.json",
+      "milestones": "api/v1/milestones.json",
+      "stage_aligned_tau14": "api/v1/stage_aligned_tau14.json",
+      "who_hale": "api/v1/who_hale.json",
+      "micro_benchmarks": "api/v1/micro_benchmarks.json",
+      "policy_events": "api/v1/policy_events.json",
+      "upper_ergonomics": "api/v1/upper_ergonomics.json",
+      "per_country_template": "api/v1/countries/{ISO3}.json",
+      "offline_js_bundle": "aging_bundle.js",
+      "parquet_tables": [
+        "parquet/macro_historical_panel.parquet",
+        "parquet/macro_projections_2026_2050.parquet",
+        "parquet/aging_stage_milestones.parquet",
+        "parquet/who_hale_unhealthy_years.parquet",
+        "parquet/micro_institutional_benchmarks.parquet",
+        "parquet/upper_commercial_ergonomics.parquet"
+      ]
     },
-    "offline_js_bundle": "dist/aging_bundle.js",
-    "parquet_tables": [
-      "dist/parquet/macro_historical_panel.parquet",
-      "dist/parquet/macro_projections_2026_2050.parquet",
-      "dist/parquet/aging_stage_milestones.parquet",
-      "dist/parquet/who_hale_unhealthy_years.parquet",
-      "dist/parquet/micro_institutional_benchmarks.parquet",
-      "dist/parquet/upper_commercial_ergonomics.parquet"
-    ]
+    "raw_github_base": "https://raw.githubusercontent.com/yunhaocheng1994-stack/global-aging-data-hub/main",
+    "raw_github_canonical_endpoints": {
+      "manifest": "manifest.json",
+      "master_blueprint_doc": "docs/00_全球与中国老龄化社会数据规划总纲_v1.1.md",
+      "country_registry": "schema/country_registry.json",
+      "indicator_catalog": "schema/indicator_catalog.json",
+      "datapackage": "schema/datapackage.json",
+      "canonical_csvs": [
+        "data/canonical/macro_historical_panel.csv",
+        "data/canonical/macro_projections_2026_2050.csv",
+        "data/canonical/aging_stage_milestones.csv",
+        "data/canonical/who_hale_unhealthy_years.csv",
+        "data/canonical/micro_institutional_benchmarks.csv",
+        "data/canonical/upper_commercial_ergonomics.csv",
+        "data/canonical/policy_events.json"
+      ]
+    }
   }
 }

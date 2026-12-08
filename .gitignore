@@ -1,3 +1,13 @@
+# Compiled static distribution artifacts (built deterministically by CI -> GitHub Pages)
+dist/
+
+# Restricted academic microdata quarantine (NEVER commit licensed respondent-level CFPS/CHARLS/CHFS files)
+data/raw/restricted_microdata/
+*.dta
+*.sav
+*.sas7bdat
+*.por
+
 # Python caches & virtual environments
 __pycache__/
 *.py[cod]

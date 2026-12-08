@@ -1,26 +1,32 @@
 {
-  "schema_version": "1.0.0",
+  "schema_version": "1.1.0",
   "updated_at": "2026-12-08",
   "architecture": "Dual-Layer Universal Aging Data Hub (8 Foundational Social/Macro Domains + 1 Public Commercialization & Ergonomics Upper Layer)",
+  "allowed_pop_scopes": [
+    "total_de_facto",
+    "total_de_facto_nbs",
+    "resident_citizen_pr",
+    "citizen_or_hukou",
+    "urban_employee",
+    "rural_or_resident_pension",
+    "household_survey",
+    "household_2plus",
+    "household_single",
+    "foreign_workforce_buffer",
+    "physical_ergonomic_standard"
+  ],
   "normalization_rules": {
+    "composite_primary_key": "(iso3, pop_scope, year) for time-series panels; record_id / benchmark_id / event_id with atomic 3-letter ISO-3166-1 iso3 for benchmark & policy tables.",
     "time_axes": [
-      "year: 自然公历年（1970–2025/2026 历史实绩；2026E–2050E 物理隔离于 macro_projections_2026_2050.csv 并标 is_projection=true）",
-      "tau_14pct: 距该国跨入深度老龄社会（65+ >= 14.0%）拐点年的相对偏移年数（year - T_14pct），用于中日新韩欧美同阶段生命周期曲线叠合"
-    ],
-    "population_denominator_scopes": [
-      "total_de_facto: 常住全口径总人口（含非居民外劳，World Bank / UN WPP 默认口径）",
-      "resident_citizen_pr: 本国常住居民（新加坡 Citizens + PRs 法定福利与住户统计主口径）",
-      "citizen_or_hukou: 本国公民或中国户籍人口口径（剔除外籍劳工或跨省流动人口分母稀释）",
-      "urban_employee: 中国城镇职工基本养老保险覆盖/离退休子层",
-      "rural_or_resident_pension: 中国城乡居民基本养老保险覆盖/领取子层",
-      "household_2plus / household_single: 家庭户统计口径（严格区分二人以上家庭与高龄单身独居户）"
+      "year: 自然公历年（1970–2025 历史实绩；2026E–2050E 物理隔离于 macro_projections_2026_2050.csv 并标 is_projection=true, credibility_tag='⚠'）",
+      "tau_14pct: 距该 (iso3, pop_scope) 跨入深度老龄社会（65+ >= 14.0%）基准年 t14_anchor_year 的相对偏移年数（year - t14_anchor_year）；同时提供 is_preferred_pop_scope 布尔标记（SGP 默认取 resident_citizen_pr [T_14=2019]，CHN 默认取 total_de_facto_nbs [T_14=2021]，其余13国取 total_de_facto）"
     ],
     "monetary_three_tracks": [
-      "Track 1 (value_lcu / gdp_pcap_lcu): 原始本币绝对值（不可篡改事实锚点，零汇率波动污染）",
-      "Track 2 (ratio_benchmark / gdp_pcap_ppp_rel_usa): 无量纲相对比值（% of GDP、占中位收入倍率、相对美国PPP人均GDP水位，用于跨国制度与未富先老因果比较）",
-      "Track 3 (value_ppp_intl & value_usd_fx): 购买力平价国际元与市场汇率现价美元（专用于跨国生活成本衡量与适老硬件供应链BOM定价对标）"
+      "Track 1 (gdp_pcap_lcu & gdp_pcap_lcu_const): 原始本币现价与本币不变价双序列（兼顾名义账本对齐与剔除本国通胀后的纵向实际增长）",
+      "Track 2 (gdp_pcap_ppp_rel_usa_pct & %_of_GDP / %_of_CHEX): 无量纲相对比值（同年相对美国现价PPP人均GDP百分比分子分母同乘当年美元物价，消除跨期美元通胀干扰；注：World Bank PPP序列自1990年起算，1970-1989留空不插值）",
+      "Track 3 (gdp_pcap_ppp_const2021, gdp_pcap_ppp_intl & gdp_pcap_usd_fx): 2021不变价PPP国际元（跨年代同阶段购买力直接可比主指标）、当年价PPP国际元与市场汇率现价美元"
     ],
-    "distribution_split_mandate": "涉及家庭或个人收入、金融资产、总净资产的微观表，物理拆分 mean_value（均值）、median_value（中位数）与 mean_to_median_ratio（偏态倍率），严禁混入单一数值列；物理工程尺寸100%强制采用毫米（mm，遵守R25）。"
+    "distribution_split_mandate": "涉及家庭或个人收入、金融资产、总净资产的微观表，物理拆分 mean_value、median_value、mean_to_median_ratio、scale_unit、currency_lcu 与 value_qualifier，严禁混入单一文本列或跨年龄层错除；物理工程尺寸100%强制采用毫米（mm，遵守R25）。"
   },
   "domains": [
     {
@@ -28,6 +34,7 @@
       "name_zh": "人口队列与生育寿命动力学",
       "name_en": "Demographics, Cohort Waves & Fertility Dynamics",
       "layer": "bottom_foundation",
+      "canonical_files": ["macro_historical_panel.csv", "macro_projections_2026_2050.csv", "aging_stage_milestones.csv", "micro_institutional_benchmarks.csv"],
       "core_indicators": [
         {"id": "pop_total", "name_zh": "总人口规模", "unit": "persons", "wb_code": "SP.POP.TOTL", "status": "v1_seed_live"},
         {"id": "pop_65plus_pct", "name_zh": "65岁及以上老年人口占比", "unit": "%", "wb_code": "SP.POP.65UP.TO.ZS", "status": "v1_seed_live"},
@@ -35,10 +42,10 @@
         {"id": "pop_0_14_pct", "name_zh": "0-14岁少儿人口占比", "unit": "%", "wb_code": "SP.POP.0014.TO.ZS", "status": "v1_seed_live"},
         {"id": "pop_15_64_pct", "name_zh": "15-64岁劳动年龄人口占比", "unit": "%", "wb_code": "SP.POP.1564.TO.ZS", "status": "v1_seed_live"},
         {"id": "old_age_dependency_ratio", "name_zh": "老年抚养比（65+/15-64）", "unit": "%", "wb_code": "SP.POP.DPND.OL", "status": "v1_seed_live"},
-        {"id": "tfr_births_per_woman", "name_zh": "总和生育率（TFR）", "unit": "births/woman", "wb_code": "SP.DYN.TFRT.IN", "status": "v1_seed_live"},
+        {"id": "tfr_births_per_woman", "name_zh": "总和生育率（TFR）", "unit": "births_per_woman", "wb_code": "SP.DYN.TFRT.IN", "status": "v1_seed_live"},
         {"id": "crude_birth_rate_per_1k", "name_zh": "粗出生率", "unit": "per_1000", "wb_code": "SP.DYN.CBRT.IN", "status": "v1_seed_live"},
         {"id": "life_expectancy_birth_wb", "name_zh": "出生时预期寿命（WB/UN序列）", "unit": "years", "wb_code": "SP.DYN.LE00.IN", "status": "v1_seed_live"},
-        {"id": "aging_stage_milestones", "name_zh": "老龄化拐点年份（7%/14%/21%/28%）与跨越年限", "unit": "year / years", "wb_code": "derived_from_65plus", "status": "v1_seed_live"}
+        {"id": "aging_stage_milestones", "name_zh": "老龄化拐点年份（7%/14%/21%/28%）与跨越年限", "unit": "year", "wb_code": "derived_from_65plus", "status": "v1_seed_live"}
       ]
     },
     {
@@ -46,12 +53,13 @@
       "name_zh": "养老金三支柱、社保财政与主权储备",
       "name_en": "Pension Pillars, Fiscal Sustainability & Sovereign Reserves",
       "layer": "bottom_foundation",
+      "canonical_files": ["micro_institutional_benchmarks.csv"],
       "core_indicators": [
         {"id": "net_pension_replacement_rate", "name_zh": "强制及准强制养老金净替代率（全生涯平均工资）", "unit": "%", "source": "OECD PAG / National Ministries", "status": "v1_seed_micro_benchmark"},
-        {"id": "chn_pension_tier_split", "name_zh": "中国城镇职工 vs 城乡居保人数、基金支出与月均待遇倍差", "unit": "CNY/month & ratio", "source": "人社部统计公报 + 财政部社保决算", "status": "v1_seed_micro_benchmark"},
-        {"id": "sgp_cpf_senior_contrib_rates", "name_zh": "新加坡分年龄段（<=55至>70岁）CPF雇主+雇员强制缴费率阶梯", "unit": "% of wage", "source": "CPF Board + MOM", "status": "v1_seed_micro_benchmark"},
+        {"id": "chn_pension_tier_split", "name_zh": "中国城镇职工 vs 城乡居保人数、基金支出与月均待遇倍差", "unit": "CNY_per_month", "source": "人社部统计公报 + 财政部社保决算", "status": "v1_seed_micro_benchmark"},
+        {"id": "sgp_cpf_senior_contrib_rates", "name_zh": "新加坡分年龄段（<=55至>70岁）CPF雇主+雇员强制缴费率阶梯", "unit": "%_of_wage", "source": "CPF Board + MOM", "status": "v1_seed_micro_benchmark"},
         {"id": "old_age_income_poverty_rate", "name_zh": "66岁及以上人口相对收入贫困率（中位等值收入50%线）", "unit": "%", "source": "OECD Income Distribution / PAG", "status": "v1_seed_micro_benchmark"},
-        {"id": "public_pension_exp_pct_gdp", "name_zh": "公共养老金支出占GDP比重长序列", "unit": "% of GDP", "source": "OECD SOCX / 财政部社保决算 / CPF Annual Report", "status": "phase2_batch_expansion"}
+        {"id": "public_pension_exp_pct_gdp", "name_zh": "公共养老金支出占GDP比重长序列", "unit": "%_of_GDP", "source": "OECD SOCX + ILO/IMF/MOF non-OECD harmonized", "status": "phase2_batch_expansion"}
       ]
     },
     {
@@ -59,12 +67,13 @@
       "name_zh": "微观家庭收入、资产负债分布与消费篮子迁移",
       "name_en": "Age-Stratified Household Income, Wealth (Mean vs Median) & Consumption",
       "layer": "bottom_foundation",
+      "canonical_files": ["macro_historical_panel.csv", "micro_institutional_benchmarks.csv"],
       "core_indicators": [
-        {"id": "hh_final_consumption_pct_gdp", "name_zh": "住户部门最终消费支出占GDP比重", "unit": "% of GDP", "wb_code": "NE.CON.PRVT.ZS", "status": "v1_seed_live"},
-        {"id": "elder_financial_or_net_wealth_dist", "name_zh": "分年龄段老年家庭金融资产/净资产：均值 vs 中位数及偏态倍率", "unit": "LCU (mean / median / ratio)", "source": "日本金融广报委&全国家计构造调查 / 央行城镇家庭调查&CFPS / 丹麦FORMUE11 / 芬兰统计局", "status": "v1_seed_micro_benchmark"},
-        {"id": "housing_share_of_household_wealth", "name_zh": "住房与不动产占家庭总资产比重（流动性锁死度）及反向变现机制（新加坡HDB LBS）", "unit": "% / SGD", "source": "PBC & CFPS / HDB Lease Buyback Scheme", "status": "v1_seed_micro_benchmark"},
-        {"id": "age_consumption_basket_shift", "name_zh": "60-69岁低龄 vs 70+高龄消费总额萎缩率与COICOP文娱(CP09)/食品(CP01)/医疗(CP06)结构切换", "unit": "%", "source": "日本总务省家计调查 / Eurostat HBS / 北大CFPS申请补数", "status": "v1_seed_partial_phase2_cfps"},
-        {"id": "intergenerational_downward_transfer", "name_zh": "中老年向成年子女逆向购房支援与隔代照料参与率", "unit": "%", "source": "北大CHARLS + 央行调查 / 日本国税厅生前赠与统计", "status": "v1_seed_partial_phase2_jp"}
+        {"id": "hh_final_consumption_pct_gdp", "name_zh": "住户部门最终消费支出占GDP比重", "unit": "%_of_GDP", "wb_code": "NE.CON.PRVT.ZS", "status": "v1_seed_live"},
+        {"id": "elder_financial_or_net_wealth_dist", "name_zh": "分年龄段老年家庭金融资产/净资产：均值 vs 中位数及偏态倍率", "unit": "LCU", "source": "日本金融广报委&全国家计构造调查 / 央行城镇家庭调查&CFPS / 丹麦FORMUE11 / 芬兰统计局", "status": "v1_seed_micro_benchmark"},
+        {"id": "housing_share_of_household_wealth", "name_zh": "住房与不动产占家庭总资产比重（流动性锁死度）及组屋屋契回购变现（新加坡HDB LBS）", "unit": "% / SGD", "source": "PBC & CFPS / HDB Lease Buyback Scheme", "status": "v1_seed_micro_benchmark"},
+        {"id": "age_consumption_basket_shift", "name_zh": "低龄老人(60-69) vs 高龄老人(70+)消费总额萎缩率与COICOP文娱/食品/医疗结构切换", "unit": "% / LCU", "source": "日本总务省家计调查 / Eurostat HBS / 二期CFPS补数", "status": "v1_seed_partial_phase2_cfps"},
+        {"id": "intergenerational_downward_transfer", "name_zh": "中老年向成年子女逆向购房支援与隔代照料参与率", "unit": "%", "source": "北大CHARLS + 央行调查 / 三期日本国税厅生前赠与统计", "status": "v1_seed_partial_phase3_jp"}
       ]
     },
     {
@@ -72,11 +81,13 @@
       "name_zh": "家庭拓扑与社会原子化",
       "name_en": "Household Topology, Solo-Living & Social Atomization",
       "layer": "bottom_foundation",
+      "canonical_files": ["macro_historical_panel.csv", "micro_institutional_benchmarks.csv"],
       "core_indicators": [
-        {"id": "avg_household_size_trajectory", "name_zh": "平均家庭户规模坍缩序列（跌破3.0人阈值拐点）", "unit": "persons/household", "source": "各国人口普查 / UN Household Composition", "status": "v1_seed_micro_benchmark"},
-        {"id": "single_person_household_pct", "name_zh": "单人独居户占总家庭户比重", "unit": "%", "source": "Destatis / ONS / US Census / 日本国势调查 / 韩国统计厅 / 中国七普", "status": "v1_seed_micro_benchmark"},
+        {"id": "avg_household_size_trajectory", "name_zh": "平均家庭户规模坍缩序列（中/美/德/英/法/日/韩7国跌破3.0人阈值轨迹）", "unit": "persons_per_household", "source": "各国人口普查 / UN Household Composition", "status": "v1_seed_micro_benchmark"},
+        {"id": "single_person_household_pct", "name_zh": "单人独居户占总家庭户比重", "unit": "%", "source": "Destatis / ONS / INSEE / US Census / 日本国势调查 / 韩国统计厅 / 中国七普", "status": "v1_seed_micro_benchmark"},
         {"id": "urban_pop_pct", "name_zh": "城镇常住人口占总人口比重", "unit": "%", "wb_code": "SP.URB.TOTL.IN.ZS", "status": "v1_seed_live"},
-        {"id": "lifetime_unmarried_50_pct", "name_zh": "50岁终身未婚率（分性别，决定未来20年无配偶子女兜底失能池）", "unit": "%", "source": "日本IPSS人口统计资料集 / SingStat / 中国普查长表", "status": "phase2_yearbook_batch"}
+        {"id": "social_convenience_outsourcing", "name_zh": "便利店/中食/高密宅配对独居老年家务的社会化替代基建", "unit": "LCU / count", "source": "日本惣菜白书&国交省 / 韩国MOTIE&KOILA", "status": "v1_seed_micro_benchmark"},
+        {"id": "lifetime_unmarried_50_pct", "name_zh": "50岁终身未婚率（分性别）", "unit": "%", "source": "日本IPSS人口统计资料集 / SingStat / 中国普查长表", "status": "phase2_yearbook_batch"}
       ]
     },
     {
@@ -84,14 +95,15 @@
       "name_zh": "健康寿命（LE-HALE）、失能认知症与照护供给基建",
       "name_en": "Healthy Life Expectancy, Disability/Dementia & LTC Infrastructure",
       "layer": "bottom_foundation",
+      "canonical_files": ["who_hale_unhealthy_years.csv", "macro_historical_panel.csv", "micro_institutional_benchmarks.csv"],
       "core_indicators": [
-        {"id": "who_le_hale_birth_and_60", "name_zh": "出生及60岁时预期寿命(LE)、健康预期寿命(HALE)与带病失能生存年数(LE-HALE)", "unit": "years", "who_code": "WHOSIS_000001/000002/000015/000007", "status": "v1_seed_live"},
-        {"id": "health_exp_pct_gdp", "name_zh": "经常性医疗卫生总费用占GDP比重", "unit": "% of GDP", "wb_code": "SH.XPD.CHEX.GD.ZS", "status": "v1_seed_live"},
-        {"id": "health_oop_pct_chex", "name_zh": "卫生总费用中居民个人现金自付占比（OOP %）", "unit": "%", "wb_code": "SH.XPD.OOPC.CH.ZS", "status": "v1_seed_live"},
-        {"id": "health_gov_pct_chex", "name_zh": "政府强制筹资占卫生总费用比重", "unit": "%", "wb_code": "SH.XPD.GHED.CH.ZS", "status": "v1_seed_live"},
+        {"id": "who_le_hale_birth_and_60", "name_zh": "出生及60岁时预期寿命(LE)、健康预期寿命(HALE)与带病失能生存年数(LE-HALE，2000-2023)", "unit": "years", "who_code": "WHOSIS_000001/000002/000015/000007", "status": "v1_seed_live"},
+        {"id": "health_exp_pct_gdp", "name_zh": "经常性医疗卫生总费用（CHEX）占GDP比重", "unit": "%_of_GDP", "wb_code": "SH.XPD.CHEX.GD.ZS", "status": "v1_seed_live"},
+        {"id": "health_oop_pct_chex", "name_zh": "经常性卫生总费用中居民个人现金自付占比（OOP % of CHEX）", "unit": "%_of_CHEX", "wb_code": "SH.XPD.OOPC.CH.ZS", "status": "v1_seed_live"},
+        {"id": "health_gov_pct_chex", "name_zh": "政府强制筹资占经常性卫生总费用比重", "unit": "%_of_CHEX", "wb_code": "SH.XPD.GHED.CH.ZS", "status": "v1_seed_live"},
         {"id": "hospital_beds_per_1k", "name_zh": "每千人口医院床位数", "unit": "per_1000", "wb_code": "SH.MED.BEDS.ZS", "status": "v1_seed_live"},
-        {"id": "ltc_public_exp_and_oop_cap", "name_zh": "正规长期护理支出（LTC）占GDP比重及重度失能个人自付封顶机制（如瑞典Maxtaxa）", "unit": "% of GDP / LCU", "source": "OECD HAG / 厚劳省介护统计 / Socialstyrelsen", "status": "v1_seed_micro_benchmark"},
-        {"id": "dementia_prevalence_65plus", "name_zh": "65岁及以上阿尔茨海默与认知症患病率及要介护认定人数", "unit": "% / 万人", "source": "日本厚劳省认知症推计 / OECD Health / 新加坡WiSE研究", "status": "v1_seed_partial_phase2"}
+        {"id": "ltc_public_exp_and_oop_cap", "name_zh": "正规长期护理支出（LTC）占GDP比重、日本要介护认定人数及瑞典Maxtaxa自付封顶额", "unit": "%_of_GDP / LCU", "source": "OECD HAG / 厚劳省介护统计 / Socialstyrelsen", "status": "v1_seed_micro_benchmark"},
+        {"id": "dementia_prevalence_65plus", "name_zh": "65岁及以上阿尔茨海默与认知症患病率序列", "unit": "%", "source": "日本厚劳省认知症推计 / OECD Health / 新加坡WiSE研究", "status": "phase2_yearbook_batch"}
       ]
     },
     {
@@ -99,13 +111,14 @@
       "name_zh": "高龄就业、移民/外劳缓冲与自动化替代",
       "name_en": "Senior Employment, Migrant Care Buffer & Automation",
       "layer": "bottom_foundation",
+      "canonical_files": ["macro_historical_panel.csv", "micro_institutional_benchmarks.csv"],
       "core_indicators": [
-        {"id": "lfpr_15plus_ilo_pct", "name_zh": "15岁及以上总劳动参与率", "unit": "%", "wb_code": "SL.TLF.CACT.ZS", "status": "v1_seed_live"},
+        {"id": "lfpr_15plus_ilo_pct", "name_zh": "15岁及以上总劳动参与率（1990-2025）", "unit": "%", "wb_code": "SL.TLF.CACT.ZS", "status": "v1_seed_live"},
         {"id": "net_migration_persons", "name_zh": "年度净移民人口流量", "unit": "persons", "wb_code": "SM.POP.NETM", "status": "v1_seed_live"},
-        {"id": "intl_migrant_stock_pct", "name_zh": "国际移民存量占总人口比重（外劳缓冲宏观代理指标）", "unit": "%", "wb_code": "SM.POP.TOTL.ZS", "status": "v1_seed_live"},
-        {"id": "senior_employment_60_64_65_69", "name_zh": "60-64岁与65-69岁分年龄段高龄就业率（生计型延时劳动 vs 从容退坡）", "unit": "%", "source": "日本总务省劳动力调查 / 新加坡MOM / Eurostat LFS", "status": "v1_seed_micro_benchmark"},
-        {"id": "sgp_mdw_foreign_domestic_workers", "name_zh": "新加坡外籍家庭佣工（MDW）准证存量及占居民家庭缓冲密度 vs 中国3.01亿农民工结构分化", "unit": "persons / %", "source": "新加坡人力部 MOM / 中国统计局农民工监测报告", "status": "v1_seed_micro_benchmark"},
-        {"id": "statutory_retirement_and_reemployment_age", "name_zh": "法定退休年龄与雇主强制继续雇佣年龄上限", "unit": "years", "source": "各国法定条文（中国人大2024决定 / 新加坡RRA 2026 / 日本高龄者雇佣安定法）", "status": "v1_seed_live"}
+        {"id": "intl_migrant_stock_pct", "name_zh": "国际移民存量占总人口比重（5年节点）", "unit": "%", "wb_code": "SM.POP.TOTL.ZS", "status": "v1_seed_live"},
+        {"id": "senior_employment_60_64_65_69", "name_zh": "日本/新加坡/北欧分年龄段高龄就业率（中国分年龄就业率列二期七普/CFPS补数）", "unit": "%", "source": "日本总务省劳动力调查 / 新加坡MOM / Eurostat LFS", "status": "v1_seed_jp_sgp_nordic_live"},
+        {"id": "sgp_mdw_and_chn_migrant_buffer", "name_zh": "新加坡外籍家庭佣工（MDW）存量 vs 中国3.01亿农民工弹性劳动力蓄水池", "unit": "persons", "source": "新加坡人力部 MOM / 中国统计局农民工监测报告", "status": "v1_seed_micro_benchmark"},
+        {"id": "statutory_retirement_and_reemployment_age", "name_zh": "中/日/新法定退休年龄与雇主强制再雇佣上限改革基准", "unit": "years", "source": "中国人大2024决定 / 新加坡RRA 2026 / 日本高龄者雇佣安定法", "status": "v1_seed_tier1_micro_benchmark"}
       ]
     },
     {
@@ -113,13 +126,14 @@
       "name_zh": "宏观利率/地产长周期与城乡空间极化",
       "name_en": "Macro Rates, Inflation, Housing Cycle & Spatial Polarization",
       "layer": "bottom_foundation",
+      "canonical_files": ["macro_historical_panel.csv", "micro_institutional_benchmarks.csv"],
       "core_indicators": [
-        {"id": "gdp_pcap_three_tracks", "name_zh": "人均GDP三轨基准（原始本币LCU / PPP国际元及相对美国水位 / 现价汇率USD）", "unit": "LCU / Intl$ / USD / ratio", "wb_code": "NY.GDP.PCAP.CN/PP.CD/CD", "status": "v1_seed_live"},
-        {"id": "gross_national_savings_pct_gdp", "name_zh": "国民总储蓄率（占GDP比重）", "unit": "% of GDP", "wb_code": "NY.GNS.ICTR.ZS", "status": "v1_seed_live"},
+        {"id": "gdp_pcap_three_tracks", "name_zh": "人均GDP三轨基准（现价/不变价本币LCU、2021不变价与现价PPP国际元及相对美国水位、现价USD）", "unit": "LCU / Intl$ / USD / %", "wb_code": "NY.GDP.PCAP.CN/KN/PP.CD/PP.KD/CD", "status": "v1_seed_live"},
+        {"id": "gross_national_savings_pct_gdp", "name_zh": "国民总储蓄率（占GDP比重）", "unit": "%_of_GDP", "wb_code": "NY.GNS.ICTR.ZS", "status": "v1_seed_live"},
         {"id": "cpi_inflation_annual_pct", "name_zh": "消费者物价指数（CPI）年通胀率", "unit": "%", "wb_code": "FP.CPI.TOTL.ZG", "status": "v1_seed_live"},
-        {"id": "real_interest_rate_pct", "name_zh": "实际利率", "unit": "%", "wb_code": "FR.INR.RINR", "status": "v1_seed_live"},
-        {"id": "baumol_service_vs_durable_cpi", "name_zh": "核心服务/医疗护理CPI vs 耐用商品CPI长期比价剪刀差（鲍莫尔斜率）", "unit": "index / ratio", "source": "US BLS & BEA / 中国统计局&人社部服务薪酬监测", "status": "v1_seed_micro_benchmark"},
-        {"id": "housing_vacancy_and_subnational_aging", "name_zh": "存量住房空置率（如日本空き家率）与都市圈vs收缩县域次国家级老龄化极化面板", "unit": "%", "source": "日本总务省住宅土地统计调查 / 中国七普分市县库", "status": "phase2_subnational_batch"}
+        {"id": "real_interest_rate_pct", "name_zh": "实际利率（注：欧元区DEU/FRA在WDI该口径下缺失，二期补OECD/ECB长端实际利率）", "unit": "%", "wb_code": "FR.INR.RINR", "status": "v1_seed_live_partial_eur"},
+        {"id": "baumol_service_vs_durable_cpi", "name_zh": "美中核心服务/医疗护理 vs 耐用商品价格与产业结构长期剪刀差（鲍莫尔斜率基准）", "unit": "index / % / CNY", "source": "US BLS & BEA / 中国统计局&人社部", "status": "v1_seed_micro_benchmark"},
+        {"id": "housing_vacancy_and_subnational_aging", "name_zh": "中国31省+35重点市常住/户籍老龄化差值 × 日本47都道府县总空置率/废弃空置率面板", "unit": "%", "source": "中国七普&公安户籍年鉴 / 日本总务省住宅土地统计调查", "status": "phase2_subnational_batch"}
       ]
     },
     {
@@ -127,9 +141,10 @@
       "name_zh": "关键制度变迁事件轴与涉老社会治理风险",
       "name_en": "Institutional Policy Milestones & Elder Social Governance Risks",
       "layer": "bottom_foundation",
+      "canonical_files": ["policy_events.json"],
       "core_indicators": [
         {"id": "policy_milestone_timeline", "name_zh": "各国养老、长护、延迟退休与住房变现法定改革结构化事件表", "unit": "structured_event", "source": "官方法律公报（e-Gov / gov.cn / mom.gov.sg / hdb.gov.sg / Riksdagen）", "status": "v1_seed_live"},
-        {"id": "dementia_frozen_financial_assets", "name_zh": "认知症高龄患者冻结金融资产估算与涉老电诈案值占比", "unit": "LCU / %", "source": "日本第一生命研&内阁府白皮书 / 日本警察厅 / 澳洲ACMA / 英国Ofcom", "status": "phase3_governance_batch"}
+        {"id": "dementia_frozen_financial_assets", "name_zh": "认知症高龄患者冻结金融资产估算、生前住宅赠与及涉老电诈损失占比国家级汇总", "unit": "LCU / %", "source": "日本内阁府白皮书&国税厅 / 日本警察厅 / 新加坡SPF", "status": "phase3_governance_batch"}
       ]
     },
     {
@@ -137,11 +152,12 @@
       "name_zh": "公开商业化基准、政府适老补贴目录与居家建筑人机模数（上层应用域）",
       "name_en": "Public Commercialization Benchmarks, Subsidies & R25 Ergonomic Standards (mm)",
       "layer": "upper_application_public_only",
-      "security_guardrail": "PUBLIC REPO HARD RULE: 严禁写入任何企业私有BOM报价、供应商底价、毛利定倍率或未发布SKU规划；仅收录国家工程标准（mm）、公开政府补贴目录与公开市场护工价格锚点。",
+      "canonical_files": ["upper_commercial_ergonomics.csv"],
+      "security_guardrail": "PUBLIC REPO HARD RULE: 严禁写入任何企业私有BOM数字、内部采购报价或未发布产品路线图；仅收录国家工程标准（mm）、公开政府补贴目录与公开市场护工价格锚点。",
       "core_indicators": [
-        {"id": "live_in_caregiver_market_wage", "name_zh": "全职住家失能护工公开市场月均雇佣成本（子女买单对冲保费锚点）", "unit": "CNY/month", "source": "北大CHARLS照护研究 + 国家统计局服务价格", "status": "v1_seed_live"},
-        {"id": "residential_door_stair_ergonomics_mm", "name_zh": "存量住宅厨卫门洞净宽、楼梯踏步、适老扶手管径及超薄防绊倒监测踏面公差（强制mm）", "unit": "mm", "source": "GB 50096 / GB 55038-2025 / 日本建築基準法 / 瑞典Socialstyrelsen", "status": "v1_seed_live"},
-        {"id": "municipal_elder_tech_subsidy_catalog", "name_zh": "日本自治体福祉用具/防犯电话补助及新加坡HDB EASE居家适老改造公开补贴基准", "unit": "JPY / SGD", "source": "日本厚劳省&自治体公报 / 新加坡HDB EASE官网", "status": "v1_seed_live"}
+        {"id": "live_in_caregiver_market_wage", "name_zh": "全职住家失能护工公开市场月均雇佣成本", "unit": "CNY_per_month", "source": "北大CHARLS照护研究 + 国家统计局服务价格", "status": "v1_seed_live"},
+        {"id": "residential_door_stair_ergonomics_mm", "name_zh": "存量住宅厨卫门洞净宽、楼梯踏步、适老扶手管径及防绊倒监测踏面公差（强制mm）", "unit": "mm", "source": "GB 50096 / GB 55038-2025 / 日本建築基準法 / 瑞典Socialstyrelsen", "status": "v1_seed_live"},
+        {"id": "municipal_elder_tech_subsidy_catalog", "name_zh": "日本自治体防犯电话补助及新加坡HDB EASE居家适老改造公开补贴基准", "unit": "JPY_per_unit / %_subsidy", "source": "日本警察厅&东京都 / 新加坡HDB EASE官网", "status": "v1_seed_live"}
       ]
     }
   ]

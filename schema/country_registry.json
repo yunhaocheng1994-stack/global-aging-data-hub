@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.0.0",
+  "schema_version": "1.1.0",
   "updated_at": "2026-12-08",
   "maintainer": "cheng",
   "reviewer": "C",
@@ -226,11 +226,11 @@
       "name_en": "India",
       "tier": 3,
       "currency_lcu": "INR",
-      "welfare_regime": "南亚人口红利期低社保覆盖反事实对照型（65+仍处于7%拐点前夕，非正规就业占绝对主体）",
+      "welfare_regime": "南亚人口红利后期低社保覆盖反事实对照型（2024年刚跨过65+=7%初级老龄门槛达7.15%，2025年7.38%，非正规就业占绝对主体）",
       "role_in_study": "年轻人口年龄结构与供应链劳动力转移的反事实对照基线",
       "default_macro_pop_scope": "total_de_facto",
       "required_sub_tiers": ["national_total"],
-      "denominator_warning": "Tier 3仅采集宏观基线序列。"
+      "denominator_warning": "Tier 3仅采集宏观基线序列；注意其14%深度老龄拐点（2049E）来自远期预测模型。"
     }
   ],
   "legacy_archived_countries": [

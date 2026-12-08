@@ -2,38 +2,901 @@
   "profile": "tabular-data-package",
   "name": "global-aging-data-hub",
   "title": "Global & China Aging Society Data Hub (Japan & Singapore Benchmarked)",
-  "version": "1.0.0",
+  "version": "1.1.0",
+  "updated_at": "2026-12-08",
+  "canonical_sha256": "619e54db76702c97",
   "license": "CC-BY-4.0",
   "resources": [
     {
       "name": "macro_historical_panel",
       "path": "data/canonical/macro_historical_panel.csv",
-      "rows": 840
+      "rows": 860,
+      "schema": {
+        "primaryKey": [
+          "iso3",
+          "pop_scope",
+          "year"
+        ],
+        "fields": [
+          {
+            "name": "iso3",
+            "type": "string"
+          },
+          {
+            "name": "country_zh",
+            "type": "string"
+          },
+          {
+            "name": "tier",
+            "type": "integer"
+          },
+          {
+            "name": "pop_scope",
+            "type": "string",
+            "constraints": {
+              "required": true,
+              "enum": [
+                "total_de_facto",
+                "total_de_facto_nbs",
+                "resident_citizen_pr",
+                "citizen_or_hukou",
+                "urban_employee",
+                "rural_or_resident_pension",
+                "household_survey",
+                "household_2plus",
+                "household_single",
+                "foreign_workforce_buffer",
+                "physical_ergonomic_standard"
+              ]
+            }
+          },
+          {
+            "name": "is_preferred_pop_scope",
+            "type": "boolean"
+          },
+          {
+            "name": "currency_lcu",
+            "type": "string"
+          },
+          {
+            "name": "year",
+            "type": "integer"
+          },
+          {
+            "name": "t14_anchor_year",
+            "type": "integer"
+          },
+          {
+            "name": "t14_is_projected",
+            "type": "boolean"
+          },
+          {
+            "name": "tau_14pct",
+            "type": "integer"
+          },
+          {
+            "name": "is_projection",
+            "type": "boolean"
+          },
+          {
+            "name": "cpi_inflation_annual_pct",
+            "type": "number"
+          },
+          {
+            "name": "crude_birth_rate_per_1k",
+            "type": "number"
+          },
+          {
+            "name": "fx_lcu_per_usd",
+            "type": "number"
+          },
+          {
+            "name": "gdp_pcap_lcu",
+            "type": "number"
+          },
+          {
+            "name": "gdp_pcap_lcu_const",
+            "type": "number"
+          },
+          {
+            "name": "gdp_pcap_ppp_const2021",
+            "type": "number"
+          },
+          {
+            "name": "gdp_pcap_ppp_const2021_rel_usa_pct",
+            "type": "number"
+          },
+          {
+            "name": "gdp_pcap_ppp_intl",
+            "type": "number"
+          },
+          {
+            "name": "gdp_pcap_ppp_rel_usa_pct",
+            "type": "number"
+          },
+          {
+            "name": "gdp_pcap_usd_fx",
+            "type": "number"
+          },
+          {
+            "name": "gross_national_savings_pct_gdp",
+            "type": "number"
+          },
+          {
+            "name": "health_exp_pct_gdp",
+            "type": "number"
+          },
+          {
+            "name": "health_gov_pct_chex",
+            "type": "number"
+          },
+          {
+            "name": "health_oop_pct_chex",
+            "type": "number"
+          },
+          {
+            "name": "hh_final_consumption_pct_gdp",
+            "type": "number"
+          },
+          {
+            "name": "hospital_beds_per_1k",
+            "type": "number"
+          },
+          {
+            "name": "intl_migrant_stock_pct",
+            "type": "number"
+          },
+          {
+            "name": "lfpr_15plus_ilo_pct",
+            "type": "number"
+          },
+          {
+            "name": "life_expectancy_birth_wb",
+            "type": "number"
+          },
+          {
+            "name": "net_migration_persons",
+            "type": "number"
+          },
+          {
+            "name": "old_age_dependency_ratio",
+            "type": "number"
+          },
+          {
+            "name": "pop_0_14_pct",
+            "type": "number"
+          },
+          {
+            "name": "pop_15_64_pct",
+            "type": "number"
+          },
+          {
+            "name": "pop_65plus_pct",
+            "type": "number"
+          },
+          {
+            "name": "pop_80plus_pct",
+            "type": "number"
+          },
+          {
+            "name": "pop_total",
+            "type": "number"
+          },
+          {
+            "name": "ppp_lcu_per_intl_dollar",
+            "type": "number"
+          },
+          {
+            "name": "real_interest_rate_pct",
+            "type": "number"
+          },
+          {
+            "name": "tfr_births_per_woman",
+            "type": "number"
+          },
+          {
+            "name": "urban_pop_pct",
+            "type": "number"
+          },
+          {
+            "name": "primary_source_1",
+            "type": "string"
+          },
+          {
+            "name": "url_1",
+            "type": "string"
+          },
+          {
+            "name": "independent_source_2",
+            "type": "string"
+          },
+          {
+            "name": "url_2",
+            "type": "string"
+          },
+          {
+            "name": "credibility_tag",
+            "type": "string",
+            "constraints": {
+              "required": true,
+              "enum": [
+                "🟢",
+                "🟡",
+                "⚠"
+              ]
+            }
+          }
+        ]
+      }
     },
     {
       "name": "macro_projections_2026_2050",
       "path": "data/canonical/macro_projections_2026_2050.csv",
-      "rows": 375
+      "rows": 375,
+      "schema": {
+        "primaryKey": [
+          "iso3",
+          "pop_scope",
+          "year"
+        ],
+        "fields": [
+          {
+            "name": "iso3",
+            "type": "string"
+          },
+          {
+            "name": "country_zh",
+            "type": "string"
+          },
+          {
+            "name": "tier",
+            "type": "integer"
+          },
+          {
+            "name": "pop_scope",
+            "type": "string",
+            "constraints": {
+              "required": true,
+              "enum": [
+                "total_de_facto",
+                "total_de_facto_nbs",
+                "resident_citizen_pr",
+                "citizen_or_hukou",
+                "urban_employee",
+                "rural_or_resident_pension",
+                "household_survey",
+                "household_2plus",
+                "household_single",
+                "foreign_workforce_buffer",
+                "physical_ergonomic_standard"
+              ]
+            }
+          },
+          {
+            "name": "is_preferred_pop_scope",
+            "type": "boolean"
+          },
+          {
+            "name": "currency_lcu",
+            "type": "string"
+          },
+          {
+            "name": "year",
+            "type": "integer"
+          },
+          {
+            "name": "t14_anchor_year",
+            "type": "integer"
+          },
+          {
+            "name": "t14_is_projected",
+            "type": "boolean"
+          },
+          {
+            "name": "tau_14pct",
+            "type": "integer"
+          },
+          {
+            "name": "is_projection",
+            "type": "boolean"
+          },
+          {
+            "name": "life_expectancy_birth_wb",
+            "type": "number"
+          },
+          {
+            "name": "old_age_dependency_ratio",
+            "type": "number"
+          },
+          {
+            "name": "pop_0_14_pct",
+            "type": "number"
+          },
+          {
+            "name": "pop_15_64_pct",
+            "type": "number"
+          },
+          {
+            "name": "pop_65plus_pct",
+            "type": "number"
+          },
+          {
+            "name": "pop_total",
+            "type": "number"
+          },
+          {
+            "name": "tfr_births_per_woman",
+            "type": "number"
+          },
+          {
+            "name": "primary_source_1",
+            "type": "string"
+          },
+          {
+            "name": "url_1",
+            "type": "string"
+          },
+          {
+            "name": "independent_source_2",
+            "type": "number"
+          },
+          {
+            "name": "url_2",
+            "type": "number"
+          },
+          {
+            "name": "credibility_tag",
+            "type": "string",
+            "constraints": {
+              "required": true,
+              "enum": [
+                "🟢",
+                "🟡",
+                "⚠"
+              ]
+            }
+          }
+        ]
+      }
     },
     {
       "name": "aging_stage_milestones",
       "path": "data/canonical/aging_stage_milestones.csv",
-      "rows": 18
+      "rows": 18,
+      "schema": {
+        "primaryKey": [
+          "iso3",
+          "pop_scope"
+        ],
+        "fields": [
+          {
+            "name": "iso3",
+            "type": "string"
+          },
+          {
+            "name": "country_zh",
+            "type": "string"
+          },
+          {
+            "name": "tier",
+            "type": "integer"
+          },
+          {
+            "name": "pop_scope",
+            "type": "string",
+            "constraints": {
+              "required": true,
+              "enum": [
+                "total_de_facto",
+                "total_de_facto_nbs",
+                "resident_citizen_pr",
+                "citizen_or_hukou",
+                "urban_employee",
+                "rural_or_resident_pension",
+                "household_survey",
+                "household_2plus",
+                "household_single",
+                "foreign_workforce_buffer",
+                "physical_ergonomic_standard"
+              ]
+            }
+          },
+          {
+            "name": "is_preferred_pop_scope",
+            "type": "boolean"
+          },
+          {
+            "name": "series_authority",
+            "type": "string"
+          },
+          {
+            "name": "year_7pct_aging",
+            "type": "integer"
+          },
+          {
+            "name": "year_7pct_aging_status",
+            "type": "string"
+          },
+          {
+            "name": "year_14pct_aged",
+            "type": "integer"
+          },
+          {
+            "name": "year_14pct_aged_status",
+            "type": "string"
+          },
+          {
+            "name": "year_21pct_super_aged",
+            "type": "integer"
+          },
+          {
+            "name": "year_21pct_super_aged_status",
+            "type": "string"
+          },
+          {
+            "name": "year_28pct_ultra_aged",
+            "type": "integer"
+          },
+          {
+            "name": "year_28pct_ultra_aged_status",
+            "type": "string"
+          },
+          {
+            "name": "t14_is_projected",
+            "type": "boolean"
+          },
+          {
+            "name": "years_7_to_14",
+            "type": "integer"
+          },
+          {
+            "name": "years_14_to_21",
+            "type": "integer"
+          },
+          {
+            "name": "latest_actual_year",
+            "type": "integer"
+          },
+          {
+            "name": "latest_65plus_pct",
+            "type": "number"
+          },
+          {
+            "name": "proj_2035_65plus_pct",
+            "type": "number"
+          },
+          {
+            "name": "proj_2050_65plus_pct",
+            "type": "number"
+          },
+          {
+            "name": "is_projection",
+            "type": "boolean"
+          },
+          {
+            "name": "primary_source_1",
+            "type": "string"
+          },
+          {
+            "name": "url_1",
+            "type": "string"
+          },
+          {
+            "name": "independent_source_2",
+            "type": "string"
+          },
+          {
+            "name": "url_2",
+            "type": "string"
+          },
+          {
+            "name": "credibility_tag",
+            "type": "string",
+            "constraints": {
+              "required": true,
+              "enum": [
+                "🟢",
+                "🟡",
+                "⚠"
+              ]
+            }
+          },
+          {
+            "name": "scope_note",
+            "type": "string"
+          }
+        ]
+      }
     },
     {
       "name": "who_hale_unhealthy_years",
       "path": "data/canonical/who_hale_unhealthy_years.csv",
-      "rows": 360
+      "rows": 360,
+      "schema": {
+        "primaryKey": [
+          "iso3",
+          "pop_scope",
+          "year"
+        ],
+        "fields": [
+          {
+            "name": "iso3",
+            "type": "string"
+          },
+          {
+            "name": "country_zh",
+            "type": "string"
+          },
+          {
+            "name": "tier",
+            "type": "integer"
+          },
+          {
+            "name": "pop_scope",
+            "type": "string",
+            "constraints": {
+              "required": true,
+              "enum": [
+                "total_de_facto",
+                "total_de_facto_nbs",
+                "resident_citizen_pr",
+                "citizen_or_hukou",
+                "urban_employee",
+                "rural_or_resident_pension",
+                "household_survey",
+                "household_2plus",
+                "household_single",
+                "foreign_workforce_buffer",
+                "physical_ergonomic_standard"
+              ]
+            }
+          },
+          {
+            "name": "year",
+            "type": "integer"
+          },
+          {
+            "name": "t14_anchor_year",
+            "type": "integer"
+          },
+          {
+            "name": "tau_14pct",
+            "type": "integer"
+          },
+          {
+            "name": "is_projection",
+            "type": "boolean"
+          },
+          {
+            "name": "le_birth_who",
+            "type": "number"
+          },
+          {
+            "name": "hale_birth_who",
+            "type": "number"
+          },
+          {
+            "name": "unhealthy_years_birth",
+            "type": "number"
+          },
+          {
+            "name": "le_age60_who",
+            "type": "number"
+          },
+          {
+            "name": "hale_age60_who",
+            "type": "number"
+          },
+          {
+            "name": "unhealthy_years_age60",
+            "type": "number"
+          },
+          {
+            "name": "life_expectancy_birth_wb",
+            "type": "number"
+          },
+          {
+            "name": "le_wb_minus_who_diff",
+            "type": "number"
+          },
+          {
+            "name": "le_diff_exceeds_0p5yr",
+            "type": "boolean"
+          },
+          {
+            "name": "primary_source_1",
+            "type": "string"
+          },
+          {
+            "name": "url_1",
+            "type": "string"
+          },
+          {
+            "name": "independent_source_2",
+            "type": "string"
+          },
+          {
+            "name": "url_2",
+            "type": "string"
+          },
+          {
+            "name": "credibility_tag",
+            "type": "string",
+            "constraints": {
+              "required": true,
+              "enum": [
+                "🟢",
+                "🟡",
+                "⚠"
+              ]
+            }
+          }
+        ]
+      }
     },
     {
       "name": "micro_institutional_benchmarks",
       "path": "data/canonical/micro_institutional_benchmarks.csv",
-      "rows": 63
+      "rows": 74,
+      "schema": {
+        "primaryKey": [
+          "record_id"
+        ],
+        "fields": [
+          {
+            "name": "record_id",
+            "type": "string"
+          },
+          {
+            "name": "domain_id",
+            "type": "string"
+          },
+          {
+            "name": "indicator_id",
+            "type": "string"
+          },
+          {
+            "name": "iso3",
+            "type": "string"
+          },
+          {
+            "name": "pop_scope",
+            "type": "string",
+            "constraints": {
+              "required": true,
+              "enum": [
+                "total_de_facto",
+                "total_de_facto_nbs",
+                "resident_citizen_pr",
+                "citizen_or_hukou",
+                "urban_employee",
+                "rural_or_resident_pension",
+                "household_survey",
+                "household_2plus",
+                "household_single",
+                "foreign_workforce_buffer",
+                "physical_ergonomic_standard"
+              ]
+            }
+          },
+          {
+            "name": "sub_tier_or_cohort",
+            "type": "string"
+          },
+          {
+            "name": "metric_name",
+            "type": "string"
+          },
+          {
+            "name": "metric_category",
+            "type": "string"
+          },
+          {
+            "name": "year_or_period",
+            "type": "string"
+          },
+          {
+            "name": "year_ref",
+            "type": "integer"
+          },
+          {
+            "name": "value_display",
+            "type": "string"
+          },
+          {
+            "name": "numeric_value",
+            "type": "number"
+          },
+          {
+            "name": "mean_value",
+            "type": "number"
+          },
+          {
+            "name": "median_value",
+            "type": "number"
+          },
+          {
+            "name": "mean_to_median_ratio",
+            "type": "number"
+          },
+          {
+            "name": "scale_unit",
+            "type": "string"
+          },
+          {
+            "name": "currency_lcu",
+            "type": "string"
+          },
+          {
+            "name": "value_qualifier",
+            "type": "string"
+          },
+          {
+            "name": "unit",
+            "type": "string"
+          },
+          {
+            "name": "is_projection",
+            "type": "boolean"
+          },
+          {
+            "name": "definition_and_scope",
+            "type": "string"
+          },
+          {
+            "name": "primary_source_1",
+            "type": "string"
+          },
+          {
+            "name": "url_1",
+            "type": "string"
+          },
+          {
+            "name": "independent_source_2",
+            "type": "string"
+          },
+          {
+            "name": "url_2",
+            "type": "string"
+          },
+          {
+            "name": "credibility_tag",
+            "type": "string",
+            "constraints": {
+              "required": true,
+              "enum": [
+                "🟢",
+                "🟡",
+                "⚠"
+              ]
+            }
+          },
+          {
+            "name": "analytical_note",
+            "type": "string"
+          }
+        ]
+      }
     },
     {
       "name": "upper_commercial_ergonomics",
       "path": "data/canonical/upper_commercial_ergonomics.csv",
-      "rows": 9
+      "rows": 12,
+      "schema": {
+        "primaryKey": [
+          "benchmark_id"
+        ],
+        "fields": [
+          {
+            "name": "benchmark_id",
+            "type": "string"
+          },
+          {
+            "name": "domain_id",
+            "type": "string"
+          },
+          {
+            "name": "indicator_id",
+            "type": "string"
+          },
+          {
+            "name": "iso3",
+            "type": "string"
+          },
+          {
+            "name": "pop_scope",
+            "type": "string",
+            "constraints": {
+              "required": true,
+              "enum": [
+                "total_de_facto",
+                "total_de_facto_nbs",
+                "resident_citizen_pr",
+                "citizen_or_hukou",
+                "urban_employee",
+                "rural_or_resident_pension",
+                "household_survey",
+                "household_2plus",
+                "household_single",
+                "foreign_workforce_buffer",
+                "physical_ergonomic_standard"
+              ]
+            }
+          },
+          {
+            "name": "target_segment",
+            "type": "string"
+          },
+          {
+            "name": "metric_name",
+            "type": "string"
+          },
+          {
+            "name": "category",
+            "type": "string"
+          },
+          {
+            "name": "period",
+            "type": "string"
+          },
+          {
+            "name": "value_spec",
+            "type": "string"
+          },
+          {
+            "name": "min_value",
+            "type": "number"
+          },
+          {
+            "name": "max_value",
+            "type": "number"
+          },
+          {
+            "name": "unit",
+            "type": "string"
+          },
+          {
+            "name": "is_projection",
+            "type": "boolean"
+          },
+          {
+            "name": "definition_and_scope",
+            "type": "string"
+          },
+          {
+            "name": "primary_source_1",
+            "type": "string"
+          },
+          {
+            "name": "url_1",
+            "type": "string"
+          },
+          {
+            "name": "independent_source_2",
+            "type": "string"
+          },
+          {
+            "name": "url_2",
+            "type": "string"
+          },
+          {
+            "name": "credibility_tag",
+            "type": "string",
+            "constraints": {
+              "required": true,
+              "enum": [
+                "🟢",
+                "🟡",
+                "⚠"
+              ]
+            }
+          },
+          {
+            "name": "public_compliance_note",
+            "type": "string"
+          }
+        ]
+      }
     },
     {
       "name": "policy_events",

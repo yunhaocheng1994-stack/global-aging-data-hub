@@ -13,7 +13,7 @@ concurrency:
 
 jobs:
   validate-data-integrity:
-    name: Validate Schema, Confidentiality & Multi-Format Parity
+    name: Validate 6 Gates, Manifest Parity & Regression Tests
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -26,19 +26,21 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Install dependencies aligned with .agents/environment.json
-        run: pip install pandas pyarrow requests duckdb openpyxl xlrd
+      - name: Install dependencies from requirements.txt
+        run: pip install -r requirements.txt
 
-      - name: Rebuild static JSON API, JS bundle & Parquet artifacts
-        run: python tools/build_dist.py
+      - name: Compile dist/ artifacts & verify zero drift on manifest/datapackage
+        run: |
+          python tools/build_dist.py
+          git diff --exit-code manifest.json schema/datapackage.json
 
-      - name: Run data integrity, R25 mm unit, confidentiality & DuckDB gates
+      - name: Run 6-gate validator & regression unit tests
         run: |
           python tools/validate_repo.py
           python -m unittest discover -s tests -p "test_*.py" -v
 
   deploy-pages:
-    name: Deploy Static API to GitHub Pages
+    name: Deploy Static API, JS Bundle & Parquet to GitHub Pages
     runs-on: ubuntu-latest
     needs: validate-data-integrity
     if: github.repository == 'yunhaocheng1994-stack/global-aging-data-hub' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
@@ -58,10 +60,10 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Install build dependencies
-        run: pip install pandas pyarrow
+      - name: Install dependencies from requirements.txt
+        run: pip install -r requirements.txt
 
-      - name: Build fresh dist/ artifacts
+      - name: Build fresh dist/ artifacts (JSON API, JS Bundle & Parquet)
         run: python tools/build_dist.py
 
       - name: Configure GitHub Pages
