@@ -21,6 +21,7 @@ from __future__ import annotations
 import hashlib
 import json
 import math
+import shutil
 import subprocess
 from datetime import datetime, timezone
 from pathlib import Path
@@ -388,6 +389,13 @@ def main() -> None:
     }
     write_json(ROOT / "manifest.json", manifest)
     write_json(API_DIR / "index.json", {**manifest, "pages_built_at": build_ts})
+
+    # Copy Apple-HIG static portal (web/) into dist/ so GitHub Pages root serves interactive explorer
+    web_dir = ROOT / "web"
+    if web_dir.exists():
+        for asset in web_dir.glob("*"):
+            if asset.is_file():
+                shutil.copy2(asset, DIST_DIR / asset.name)
 
     manifest_kb = (ROOT / "manifest.json").stat().st_size / 1024.0
     print(f"BUILD v{HUB_VERSION} COMPLETE! manifest.json size: {manifest_kb:.2f} KB (<20.0 KB ceiling).")

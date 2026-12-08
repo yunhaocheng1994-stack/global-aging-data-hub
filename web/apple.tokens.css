@@ -1,0 +1,370 @@
+/* ==========================================================================
+ * C-Apple-UI Design Tokens (A-Tier Complete Production System · v1.3)
+ * Basis: Apple HIG (iOS/iPadOS 27, macOS 27, Liquid Glass, Charts, Haptics) + WCAG 2.2 AA
+ * Covers: Color, Material, 11-Step Type, Concentric Geometry, 8-State Matrix,
+ *         7-Tier Z-Index, Latency Thresholds, Data-Viz Palette, 5 Breakpoints, Display P3
+ * ========================================================================== */
+
+:root {
+  /* 1. Typography Families & 11-Step Scale */
+  --ui-font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text",
+    "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei UI", sans-serif;
+  --ui-font-mono: "SF Mono", ui-monospace, "Cascadia Mono", "Menlo", "Consolas", monospace;
+
+  --ui-text-hero: 3rem;          /* 48px · 2.82x */
+  --ui-text-large-title: 2.125rem; /* 34px · 2.00x */
+  --ui-text-title-1: 1.75rem;    /* 28px · 1.65x */
+  --ui-text-title-2: 1.375rem;   /* 22px · 1.29x */
+  --ui-text-title-3: 1.25rem;    /* 20px · 1.18x (SF Pro Display/Text Crossover) */
+  --ui-text-headline: 1.0625rem; /* 17px Semibold */
+  --ui-text-body: 1.0625rem;     /* 17px Regular (1.00x Anchor) */
+  --ui-text-callout: 1rem;       /* 16px · 0.94x */
+  --ui-text-subhead: 0.9375rem;  /* 15px · 0.88x */
+  --ui-text-footnote: 0.8125rem; /* 13px · 0.76x */
+  --ui-text-caption-1: 0.75rem;  /* 12px · 0.71x */
+  --ui-text-caption-2: 0.6875rem;/* 11px Medium · 0.65x */
+
+  --ui-lh-tight: 1.2;
+  --ui-lh-heading: 1.28;
+  --ui-lh-body: 1.55;
+  --ui-lh-compact: 1.4;
+
+  --ui-weight-regular: 400;
+  --ui-weight-medium: 500;
+  --ui-weight-semibold: 600;
+  --ui-weight-bold: 700;
+
+  /* 2. Spatial Rhythm, Breakpoint Containers & Concentric Radii */
+  --ui-space-1: 4px;
+  --ui-space-2: 8px;
+  --ui-space-3: 12px;
+  --ui-space-4: 16px;
+  --ui-space-5: 20px;
+  --ui-space-6: 24px;
+  --ui-space-8: 32px;
+  --ui-space-10: 40px;
+  --ui-space-12: 48px;
+  --ui-space-16: 64px;
+
+  --ui-page-gutter: 20px;
+  --ui-grid-gutter: 12px;
+  --ui-container-max: 1320px;
+  --ui-prose-max: 780px;
+  --ui-list-inset-left: 58px;    /* 16px pad + 30px icon + 12px gap */
+
+  --ui-hit-min: 44px;
+  --ui-focus-ring-width: 3px;
+  --ui-focus-ring-offset: 3px;
+  --ui-focus-ring-color: rgba(0, 122, 255, 0.45);
+  --ui-error-ring: 0 0 0 3px rgba(255, 59, 48, 0.22);
+
+  --ui-radius-sheet: 28px;
+  --ui-radius-card: 24px;
+  --ui-radius-group: 16px;
+  --ui-radius-control: 12px;
+  --ui-radius-segmented: 10px;
+  --ui-radius-segmented-thumb: 7px;
+  --ui-radius-badge: 8px;
+  --ui-radius-pill: 9999px;
+
+  /* 3. Global 7-Tier Z-Index Elevation Stack (Never use magic numbers in components) */
+  --ui-z-base: 0;
+  --ui-z-sticky: 100;
+  --ui-z-nav: 200;
+  --ui-z-popover: 300;
+  --ui-z-sheet: 400;
+  --ui-z-alert: 500;
+  --ui-z-toast: 600;
+
+  /* 4. Semantic Color System & 8-State Deltas — Light Appearance */
+  --ui-bg-base: #FFFFFF;
+  --ui-bg-grouped-primary: #F2F2F7;
+  --ui-bg-grouped-secondary: #FFFFFF;
+  --ui-bg-grouped-tertiary: #F2F2F7;
+  --ui-surface-elevated: #FFFFFF;
+
+  --ui-label-primary: rgba(0, 0, 0, 0.88);
+  --ui-label-secondary: rgba(60, 60, 67, 0.60);
+  --ui-label-tertiary: rgba(60, 60, 67, 0.30);
+  --ui-label-quaternary: rgba(60, 60, 67, 0.18);
+
+  --ui-separator: rgba(60, 60, 67, 0.12);
+  --ui-separator-opaque: #C6C6C8;
+
+  --ui-fill-primary: rgba(120, 120, 128, 0.20);
+  --ui-fill-secondary: rgba(120, 120, 128, 0.16);
+  --ui-fill-tertiary: rgba(118, 118, 128, 0.12);
+  --ui-hover-ghost: rgba(120, 120, 128, 0.08);
+
+  --ui-accent: #007AFF;
+  --ui-accent-hover: #006EE6;
+  --ui-accent-active: #0062CC;
+  --ui-accent-soft: rgba(0, 122, 255, 0.12);
+  --ui-accent-soft-active: rgba(0, 122, 255, 0.20);
+  --ui-on-accent: #FFFFFF;
+
+  --ui-status-success: #248A3D;
+  --ui-status-success-bg: rgba(52, 199, 89, 0.14);
+  --ui-status-warning: #B25000;
+  --ui-status-warning-bg: rgba(255, 149, 0, 0.15);
+  --ui-status-danger: #D70015;
+  --ui-status-danger-bg: rgba(255, 59, 48, 0.14);
+
+  --ui-scrim-sheet: rgba(0, 0, 0, 0.32);
+  --ui-scrim-alert: rgba(0, 0, 0, 0.40);
+  --ui-media-hairline: inset 0 0 0 0.5px rgba(0, 0, 0, 0.08);
+
+  --ui-shadow-card: 0 2px 12px rgba(0, 0, 0, 0.04), 0 0.5px 1px rgba(0, 0, 0, 0.06);
+  --ui-shadow-floating: 0 12px 36px rgba(0, 0, 0, 0.12), 0 2px 8px rgba(0, 0, 0, 0.06);
+
+  /* 5. Colorblind-Safe 6-Series Charting Palette */
+  --ui-chart-1: #007AFF;
+  --ui-chart-2: #30B0C7;
+  --ui-chart-3: #FF9500;
+  --ui-chart-4: #5856D6;
+  --ui-chart-5: #248A3D;
+  --ui-chart-6: #FF2D55;
+  --ui-chart-line-primary: 2.25px;
+  --ui-chart-line-secondary: 1.5px;
+  --ui-chart-grid-width: 0.75px;
+
+  /* 6. Functional Layer Material — Liquid Glass */
+  --ui-glass-bg: rgba(255, 255, 255, 0.68);
+  --ui-glass-blur: blur(28px) saturate(190%);
+  --ui-glass-border: inset 0 0.5px 0 rgba(255, 255, 255, 0.85), 0 0.5px 0 rgba(0, 0, 0, 0.08);
+  --ui-glass-clear-dimming: rgba(0, 0, 0, 0.35);
+
+  /* 7. Critically Damped Spring Physics & Temporal Thresholds */
+  --ui-ease-spring-snappy: cubic-bezier(0.22, 1, 0.36, 1);
+  --ui-ease-spring-fluid: cubic-bezier(0.16, 1, 0.3, 1);
+  --ui-ease-spring-gentle: cubic-bezier(0.19, 1, 0.22, 1);
+  --ui-dur-hover: 120ms;
+  --ui-dur-fast: 180ms;
+  --ui-dur-normal: 240ms;
+  --ui-dur-fluid: 360ms;
+  --ui-delay-spinner: 150ms;
+  --ui-min-skeleton: 300ms;
+  --ui-skeleton-cycle: 1600ms;
+  --ui-toast-dwell: 2500ms;
+  --ui-toast-undo-dwell: 5000ms;
+  --ui-press-scale: 0.97;
+}
+
+/* Dark Appearance: Luminance Elevation Hierarchy */
+[data-theme="dark"] {
+  --ui-bg-base: #000000;
+  --ui-bg-grouped-primary: #000000;
+  --ui-bg-grouped-secondary: #1C1C1E;
+  --ui-bg-grouped-tertiary: #2C2C2E;
+  --ui-surface-elevated: #2C2C2E;
+
+  --ui-label-primary: rgba(255, 255, 255, 0.92);
+  --ui-label-secondary: rgba(235, 235, 245, 0.60);
+  --ui-label-tertiary: rgba(235, 235, 245, 0.30);
+  --ui-label-quaternary: rgba(235, 235, 245, 0.18);
+
+  --ui-separator: rgba(84, 84, 88, 0.60);
+  --ui-separator-opaque: #38383A;
+
+  --ui-fill-primary: rgba(120, 120, 128, 0.36);
+  --ui-fill-secondary: rgba(120, 120, 128, 0.32);
+  --ui-fill-tertiary: rgba(118, 118, 128, 0.24);
+  --ui-hover-ghost: rgba(255, 255, 255, 0.08);
+
+  --ui-accent: #0A84FF;
+  --ui-accent-hover: #409CFF;
+  --ui-accent-active: #0070E0;
+  --ui-accent-soft: rgba(10, 132, 255, 0.18);
+  --ui-accent-soft-active: rgba(10, 132, 255, 0.28);
+
+  --ui-status-success: #30D158;
+  --ui-status-success-bg: rgba(48, 209, 88, 0.18);
+  --ui-status-warning: #FF9F0A;
+  --ui-status-warning-bg: rgba(255, 159, 10, 0.18);
+  --ui-status-danger: #FF453A;
+  --ui-status-danger-bg: rgba(255, 69, 58, 0.18);
+
+  --ui-scrim-sheet: rgba(0, 0, 0, 0.52);
+  --ui-scrim-alert: rgba(0, 0, 0, 0.60);
+  --ui-media-hairline: inset 0 0 0 0.5px rgba(255, 255, 255, 0.10);
+
+  --ui-shadow-card: inset 0 0.5px 0 rgba(255, 255, 255, 0.08);
+  --ui-shadow-floating: 0 16px 40px rgba(0, 0, 0, 0.55), inset 0 0.5px 0 rgba(255, 255, 255, 0.14);
+
+  --ui-chart-1: #0A84FF;
+  --ui-chart-2: #40C8E0;
+  --ui-chart-3: #FF9F0A;
+  --ui-chart-4: #5E5CE6;
+  --ui-chart-5: #30D158;
+  --ui-chart-6: #FF375F;
+
+  --ui-glass-bg: rgba(28, 28, 30, 0.66);
+  --ui-glass-border: inset 0 0.5px 0 rgba(255, 255, 255, 0.22), 0 0.5px 0 rgba(0, 0, 0, 0.55);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --ui-bg-base: #000000;
+    --ui-bg-grouped-primary: #000000;
+    --ui-bg-grouped-secondary: #1C1C1E;
+    --ui-bg-grouped-tertiary: #2C2C2E;
+    --ui-surface-elevated: #2C2C2E;
+    --ui-label-primary: rgba(255, 255, 255, 0.92);
+    --ui-label-secondary: rgba(235, 235, 245, 0.60);
+    --ui-label-tertiary: rgba(235, 235, 245, 0.30);
+    --ui-label-quaternary: rgba(235, 235, 245, 0.18);
+    --ui-separator: rgba(84, 84, 88, 0.60);
+    --ui-separator-opaque: #38383A;
+    --ui-fill-primary: rgba(120, 120, 128, 0.36);
+    --ui-fill-secondary: rgba(120, 120, 128, 0.32);
+    --ui-fill-tertiary: rgba(118, 118, 128, 0.24);
+    --ui-hover-ghost: rgba(255, 255, 255, 0.08);
+    --ui-accent: #0A84FF;
+    --ui-accent-hover: #409CFF;
+    --ui-accent-active: #0070E0;
+    --ui-accent-soft: rgba(10, 132, 255, 0.18);
+    --ui-status-success: #30D158;
+    --ui-status-warning: #FF9F0A;
+    --ui-status-danger: #FF453A;
+    --ui-scrim-sheet: rgba(0, 0, 0, 0.52);
+    --ui-scrim-alert: rgba(0, 0, 0, 0.60);
+    --ui-media-hairline: inset 0 0 0 0.5px rgba(255, 255, 255, 0.10);
+    --ui-shadow-card: inset 0 0.5px 0 rgba(255, 255, 255, 0.08);
+    --ui-shadow-floating: 0 16px 40px rgba(0, 0, 0, 0.55), inset 0 0.5px 0 rgba(255, 255, 255, 0.14);
+    --ui-glass-bg: rgba(28, 28, 30, 0.66);
+    --ui-glass-border: inset 0 0.5px 0 rgba(255, 255, 255, 0.22), 0 0.5px 0 rgba(0, 0, 0, 0.55);
+  }
+}
+
+/* Wide-Gamut Display P3 Hardware Enhancement [A] */
+@media (color-gamut: p3) {
+  :root {
+    --ui-accent: color(display-p3 0.015 0.478 0.996);
+    --ui-chart-1: color(display-p3 0.015 0.478 0.996);
+    --ui-chart-3: color(display-p3 0.985 0.584 0.045);
+  }
+}
+
+/* 5-Tier Responsive Container Breakpoints */
+@media (max-width: 389px) {
+  :root { --ui-page-gutter: 16px; --ui-grid-gutter: 12px; }
+}
+@media (min-width: 600px) and (max-width: 1023px) {
+  :root { --ui-page-gutter: 24px; --ui-grid-gutter: 16px; }
+}
+@media (min-width: 1024px) and (max-width: 1439px) {
+  :root { --ui-page-gutter: 32px; --ui-grid-gutter: 20px; }
+}
+@media (min-width: 1440px) {
+  :root { --ui-page-gutter: 40px; --ui-grid-gutter: 24px; }
+}
+
+/* Increased Contrast & Reduced Motion Accessibility Guardrails [A][W] */
+@media (prefers-contrast: more) {
+  :root {
+    --ui-separator: rgba(0, 0, 0, 0.38);
+    --ui-label-secondary: rgba(0, 0, 0, 0.78);
+  }
+  [data-theme="dark"] {
+    --ui-separator: rgba(255, 255, 255, 0.45);
+    --ui-label-secondary: rgba(255, 255, 255, 0.82);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 120ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Base Reset & Semantic Component Primitives */
+body {
+  font-family: var(--ui-font-sans);
+  font-size: var(--ui-text-body);
+  font-weight: var(--ui-weight-regular);
+  line-height: var(--ui-lh-body);
+  letter-spacing: normal;
+  color: var(--ui-label-primary);
+  background-color: var(--ui-bg-grouped-primary);
+  -webkit-font-smoothing: antialiased;
+}
+
+.ui-layer-functional {
+  z-index: var(--ui-z-nav);
+  background: var(--ui-glass-bg);
+  -webkit-backdrop-filter: var(--ui-glass-blur);
+  backdrop-filter: var(--ui-glass-blur);
+  box-shadow: var(--ui-glass-border);
+}
+
+.ui-surface-card {
+  z-index: var(--ui-z-base);
+  background-color: var(--ui-bg-grouped-secondary);
+  border-radius: var(--ui-radius-card);
+  padding: var(--ui-space-6);
+  box-shadow: var(--ui-shadow-card);
+}
+
+/* 8-State Interactive Control Contract */
+.ui-control {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--ui-hit-min);
+  min-width: var(--ui-hit-min);
+  padding: 0 var(--ui-space-5);
+  border-radius: var(--ui-radius-control);
+  font-weight: var(--ui-weight-semibold);
+  background-color: var(--ui-accent);
+  color: var(--ui-on-accent);
+  transition: transform var(--ui-dur-fast) var(--ui-ease-spring-snappy),
+              background-color var(--ui-dur-hover) var(--ui-ease-spring-snappy);
+}
+
+@media (hover: hover) {
+  .ui-control:hover:not(:disabled):not([data-loading="true"]) {
+    background-color: var(--ui-accent-hover);
+  }
+}
+
+.ui-control:active:not(:disabled):not([data-loading="true"]) {
+  transform: scale(var(--ui-press-scale));
+  background-color: var(--ui-accent-active);
+}
+
+.ui-control:focus-visible {
+  outline: var(--ui-focus-ring-width) solid var(--ui-focus-ring-color);
+  outline-offset: var(--ui-focus-ring-offset);
+}
+
+.ui-control:disabled,
+.ui-control[aria-disabled="true"] {
+  background-color: var(--ui-fill-tertiary);
+  color: var(--ui-label-tertiary);
+  cursor: not-allowed;
+}
+
+.ui-control[data-loading="true"] {
+  color: transparent;
+  pointer-events: none;
+}
+
+.ui-input[aria-invalid="true"] {
+  box-shadow: var(--ui-error-ring);
+}
+
+/* Media Anti-Bleed 0.5px Inner Hairline & Zero-CLS Frame */
+.ui-media-frame {
+  position: relative;
+  overflow: hidden;
+  background-color: var(--ui-fill-tertiary);
+  box-shadow: var(--ui-media-hairline);
+}
+
+.ui-tabular, table td, table th {
+  font-variant-numeric: tabular-nums;
+}

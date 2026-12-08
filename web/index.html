@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Global &amp; China Aging Society Data Hub · v1.1.1</title>
+  <link rel="stylesheet" href="./apple.tokens.css" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: var(--ui-font-sans);
+      font-size: var(--ui-text-subhead);
+      line-height: var(--ui-lh-body);
+      letter-spacing: normal;
+      background: var(--ui-bg-grouped-primary);
+      color: var(--ui-label-primary);
+      -webkit-font-smoothing: antialiased;
+    }
+    .tabular { font-variant-numeric: tabular-nums; }
+    .mono { font-family: var(--ui-font-mono); }
+
+    /* Functional Navigation Layer (Liquid Glass permitted ONLY here) */
+    .ui-layer-functional {
+      position: sticky;
+      top: 0;
+      z-index: var(--ui-z-nav);
+      background: var(--ui-glass-bg);
+      -webkit-backdrop-filter: var(--ui-glass-blur);
+      backdrop-filter: var(--ui-glass-blur);
+      box-shadow: var(--ui-glass-border);
+    }
+    .nav-inner {
+      max-width: var(--ui-container-max);
+      margin: 0 auto;
+      padding: var(--ui-space-3) var(--ui-page-gutter);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--ui-space-3);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: var(--ui-space-3);
+      min-width: 0;
+    }
+    .brand-title {
+      font-size: var(--ui-text-headline);
+      font-weight: var(--ui-weight-semibold);
+      color: var(--ui-label-primary);
+      margin: 0;
+    }
+    .version-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: var(--ui-space-1) var(--ui-space-2);
+      border-radius: var(--ui-radius-pill);
+      background: var(--ui-accent-soft);
+      color: var(--ui-accent);
+      font-size: var(--ui-text-caption-1);
+      font-weight: var(--ui-weight-semibold);
+    }
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: var(--ui-space-2);
+    }
+
+    /* Interactive Controls (>= 44px hit target, concentric radii, spring physics) */
+    .btn {
+      min-height: var(--ui-hit-min);
+      min-width: var(--ui-hit-min);
+      padding: 0 var(--ui-space-4);
+      border-radius: var(--ui-radius-control);
+      border: 0;
+      font-family: inherit;
+      font-size: var(--ui-text-footnote);
+      font-weight: var(--ui-weight-semibold);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--ui-space-2);
+      text-decoration: none;
+      transition: transform var(--ui-dur-fast) var(--ui-ease-spring-snappy),
+                  background-color var(--ui-dur-hover) var(--ui-ease-spring-snappy),
+                  color var(--ui-dur-hover) var(--ui-ease-spring-snappy);
+    }
+    .btn:active { transform: scale(var(--ui-press-scale)); }
+    .btn:focus-visible, .field:focus-visible, summary:focus-visible, a:focus-visible {
+      outline: var(--ui-focus-ring-width) solid var(--ui-focus-ring-color);
+      outline-offset: var(--ui-focus-ring-offset);
+    }
+    .btn-primary { background: var(--ui-accent); color: var(--ui-on-accent); }
+    .btn-primary:hover { background: var(--ui-accent-hover); }
+    .btn-ghost { background: var(--ui-fill-tertiary); color: var(--ui-label-primary); }
+    .btn-ghost:hover { background: var(--ui-fill-secondary); }
+
+    /* Content Layer (Solid Grouped Surface — ZERO Liquid Glass) */
+    .ui-layer-content {
+      max-width: var(--ui-container-max);
+      margin: 0 auto;
+      padding: var(--ui-space-6) var(--ui-page-gutter) var(--ui-space-12);
+      display: flex;
+      flex-direction: column;
+      gap: var(--ui-space-6);
+    }
+    .card {
+      background: var(--ui-bg-grouped-secondary);
+      border-radius: var(--ui-radius-card);
+      padding: var(--ui-space-6);
+      box-shadow: var(--ui-shadow-card);
+    }
+    .hero-title {
+      font-size: var(--ui-text-title-1);
+      line-height: var(--ui-lh-heading);
+      font-weight: var(--ui-weight-bold);
+      margin: 0 0 var(--ui-space-2);
+    }
+    .hero-sub {
+      font-size: var(--ui-text-subhead);
+      color: var(--ui-label-secondary);
+      margin: 0;
+      max-width: var(--ui-prose-max);
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: var(--ui-grid-gutter);
+      margin-top: var(--ui-space-5);
+    }
+    .kpi-tile {
+      background: var(--ui-bg-grouped-tertiary);
+      border-radius: var(--ui-radius-control);
+      padding: var(--ui-space-4);
+    }
+    .kpi-label { font-size: var(--ui-text-caption-1); color: var(--ui-label-secondary); }
+    .kpi-val {
+      font-size: var(--ui-text-title-2);
+      font-weight: var(--ui-weight-bold);
+      margin-top: var(--ui-space-1);
+    }
+    .kpi-meta { font-size: var(--ui-text-caption-1); color: var(--ui-label-secondary); margin-top: var(--ui-space-1); }
+
+    /* Segmented Tabs (R_outer = 16px, padding = 4px => R_inner = 12px) */
+    .segmented {
+      background: var(--ui-bg-grouped-secondary);
+      border-radius: var(--ui-radius-group);
+      padding: var(--ui-space-1);
+      box-shadow: var(--ui-shadow-card);
+      display: flex;
+      overflow-x: auto;
+      gap: var(--ui-space-1);
+    }
+    .seg-btn {
+      flex: 1;
+      white-space: nowrap;
+      min-height: var(--ui-hit-min);
+      padding: 0 var(--ui-space-4);
+      border: 0;
+      border-radius: var(--ui-radius-control);
+      background: transparent;
+      color: var(--ui-label-secondary);
+      font-family: inherit;
+      font-size: var(--ui-text-footnote);
+      font-weight: var(--ui-weight-semibold);
+      cursor: pointer;
+      transition: background-color var(--ui-dur-fast) var(--ui-ease-spring-snappy),
+                  color var(--ui-dur-fast) var(--ui-ease-spring-snappy);
+    }
+    .seg-btn:hover { background: var(--ui-hover-ghost); color: var(--ui-label-primary); }
+    .seg-btn[aria-selected="true"] { background: var(--ui-accent); color: var(--ui-on-accent); }
+
+    .hidden { display: none !important; }
+    .section-head { margin: 0 0 var(--ui-space-4); }
+    .section-title { font-size: var(--ui-text-title-3); font-weight: var(--ui-weight-bold); margin: 0; }
+    .section-desc { font-size: var(--ui-text-footnote); color: var(--ui-label-secondary); margin: var(--ui-space-1) 0 0; }
+
+    /* Datasets Accordion List */
+    .stack { display: flex; flex-direction: column; gap: var(--ui-space-3); }
+    details.ds-card {
+      background: var(--ui-bg-grouped-secondary);
+      border-radius: var(--ui-radius-card);
+      box-shadow: var(--ui-shadow-card);
+      overflow: hidden;
+    }
+    details.ds-card summary {
+      list-style: none;
+      cursor: pointer;
+      min-height: var(--ui-hit-min);
+      padding: var(--ui-space-5) var(--ui-space-6);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--ui-space-3);
+    }
+    details.ds-card summary::-webkit-details-marker { display: none; }
+    .ds-body {
+      padding: var(--ui-space-4) var(--ui-space-6) var(--ui-space-5);
+      border-top: 1px solid var(--ui-separator);
+      background: var(--ui-bg-grouped-tertiary);
+      display: flex;
+      flex-direction: column;
+      gap: var(--ui-space-3);
+      font-size: var(--ui-text-footnote);
+    }
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: var(--ui-space-3);
+    }
+    .bar-track {
+      height: 8px;
+      border-radius: var(--ui-radius-pill);
+      background: var(--ui-fill-tertiary);
+      overflow: hidden;
+      display: flex;
+    }
+
+    /* Filter Bar & Sources Table */
+    .filter-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: var(--ui-grid-gutter);
+      margin-bottom: var(--ui-space-4);
+    }
+    .field {
+      min-height: var(--ui-hit-min);
+      width: 100%;
+      padding: 0 var(--ui-space-3);
+      border-radius: var(--ui-radius-control);
+      border: 1px solid var(--ui-separator);
+      background: var(--ui-bg-grouped-tertiary);
+      color: var(--ui-label-primary);
+      font-family: inherit;
+      font-size: var(--ui-text-footnote);
+    }
+    .table-wrap { overflow-x: auto; border-radius: var(--ui-radius-group); }
+    table { width: 100%; border-collapse: collapse; font-size: var(--ui-text-footnote); }
+    th {
+      text-align: left;
+      padding: var(--ui-space-3);
+      color: var(--ui-label-secondary);
+      font-weight: var(--ui-weight-semibold);
+      border-bottom: 1px solid var(--ui-separator);
+      white-space: nowrap;
+    }
+    td {
+      padding: var(--ui-space-3);
+      vertical-align: top;
+      border-bottom: 1px solid var(--ui-separator);
+    }
+    tr:last-child td { border-bottom: 0; }
+    .badge {
+      display: inline-block;
+      padding: 2px var(--ui-space-2);
+      border-radius: var(--ui-radius-badge);
+      font-size: var(--ui-text-caption-1);
+      font-weight: var(--ui-weight-semibold);
+    }
+    .badge-ok { background: var(--ui-status-success-bg); color: var(--ui-status-success); }
+    .badge-warn { background: var(--ui-status-warning-bg); color: var(--ui-status-warning); }
+    .badge-accent { background: var(--ui-accent-soft); color: var(--ui-accent); }
+
+    /* Research Grid */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: var(--ui-space-4);
+    }
+    .paper-box {
+      background: var(--ui-bg-grouped-tertiary);
+      border-radius: var(--ui-radius-control);
+      padding: var(--ui-space-4);
+      display: flex;
+      flex-direction: column;
+      gap: var(--ui-space-1);
+    }
+    .paper-link { color: var(--ui-accent); font-weight: var(--ui-weight-semibold); text-decoration: none; }
+    .paper-link:hover { text-decoration: underline; }
+
+    .site-footer {
+      font-size: var(--ui-text-caption-1);
+      color: var(--ui-label-secondary);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: var(--ui-space-2);
+      padding-top: var(--ui-space-4);
+      border-top: 1px solid var(--ui-separator);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .btn, .seg-btn { transition: opacity var(--ui-dur-hover) ease !important; transform: none !important; }
+    }
+    @media (prefers-contrast: more) {
+      .card, details.ds-card, .segmented { border: 1px solid var(--ui-separator-opaque); }
+    }
+  </style>
+</head>
+<body>
+  <header class="ui-layer-functional">
+    <div class="nav-inner">
+      <div class="brand">
+        <h1 class="brand-title">Global Aging Data Hub</h1>
+        <span id="live-ver" class="version-pill tabular">v1.1.1</span>
+      </div>
+      <div class="nav-actions">
+        <button id="theme-toggle" type="button" class="btn btn-ghost">切换深色</button>
+        <a href="./api/v1/index.json" target="_blank" rel="noopener noreferrer" class="btn btn-ghost">API Index</a>
+        <a href="https://github.com/yunhaocheng1994-stack/global-aging-data-hub" target="_blank" rel="noopener noreferrer" class="btn btn-primary">GitHub 仓库 ↗</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="ui-layer-content">
+    <section class="card">
+      <h2 class="hero-title">全球与中国老龄化社会数据基座全景台</h2>
+      <p class="hero-sub">
+        以日本（超老龄先行约 27 年）与新加坡（CPF 强制个人账户 + HDB 屋契回购 + 外佣缓冲）为双极参照，覆盖 15 国三级非对称面板。Git 仅存纯文本无 BOM 真值表，GitHub Actions 动态编译发布免鉴权 JSON API、离线 JS Bundle 与 Apache Parquet。
+      </p>
+      <div class="kpi-grid">
+        <div class="kpi-tile">
+          <div class="kpi-label">规范真值表与体量</div>
+          <div class="kpi-val tabular">7 张 · 1,750 行</div>
+          <div class="kpi-meta">🟢 148 · 🟡 1,224 · ⚠ 378</div>
+        </div>
+        <div class="kpi-tile">
+          <div class="kpi-label">权威机构与域名</div>
+          <div class="kpi-val tabular">50 家 · 54 域名</div>
+          <div class="kpi-meta">零自媒体 · 零企业单源</div>
+        </div>
+        <div class="kpi-tile">
+          <div class="kpi-label">实时免密开放 API</div>
+          <div class="kpi-val tabular">3 大官方集群</div>
+          <div class="kpi-meta">World Bank · WHO · SingStat</div>
+        </div>
+        <div class="kpi-tile">
+          <div class="kpi-label">交叉验证顶刊锚点</div>
+          <div class="kpi-val tabular">6 方向 · 10 篇</div>
+          <div class="kpi-meta">Nature · Lancet · JPE · REStud</div>
+        </div>
+      </div>
+    </section>
+
+    <nav class="segmented" role="tablist" aria-label="数据仓视图切换">
+      <button class="seg-btn" role="tab" aria-selected="true" data-tab="datasets" type="button">1. 数据集基座 (7)</button>
+      <button class="seg-btn" role="tab" aria-selected="false" data-tab="sources" type="button">2. 来源 · 更新频率 · 抓取方式</button>
+      <button class="seg-btn" role="tab" aria-selected="false" data-tab="research" type="button">3. 交叉验证方向与顶刊 (10)</button>
+      <button class="seg-btn" role="tab" aria-selected="false" data-tab="snapshot" type="button">4. 核心实证与接口快照</button>
+    </nav>
+
+    <section id="panel-datasets" class="stack"></section>
+
+    <section id="panel-sources" class="card hidden">
+      <div class="section-head">
+        <h3 class="section-title">来源、更新频率与抓取方式全量矩阵</h3>
+        <p id="src-counter" class="section-desc tabular"></p>
+      </div>
+      <div class="filter-grid">
+        <input id="f-q" class="field" type="search" placeholder="搜索机构、域名、国家或指标…" />
+        <select id="f-method" class="field">
+          <option value="ALL">全部抓取方式</option>
+          <option value="live_api">实时开放 API 自动抓取</option>
+          <option value="curated_seed">官方公报/年鉴固化入库</option>
+          <option value="phase2_optional">二期按需扩展通道</option>
+        </select>
+        <select id="f-freq" class="field">
+          <option value="ALL">全部更新频率</option>
+          <option value="annual">年度更新（Annual）</option>
+          <option value="multi_year">2–5 年普查 / 专项调查</option>
+          <option value="event_driven">法规修订 / 事件驱动</option>
+        </select>
+        <select id="f-tier" class="field">
+          <option value="ALL">全部机构层级</option>
+          <option value="multilateral">国际多边组织</option>
+          <option value="official_stat_agency">国家统计局 / 部委 / 法令</option>
+          <option value="academic_panel">顶尖高校微观面板</option>
+          <option value="industry_association">行业协会（已打标隔离）</option>
+        </select>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>机构与主域名</th>
+              <th>覆盖国家</th>
+              <th>更新频率</th>
+              <th>抓取 / 入库方式</th>
+              <th>对应基座表</th>
+              <th>可信度</th>
+            </tr>
+          </thead>
+          <tbody id="src-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="panel-research" class="grid-2 hidden"></section>
+
+    <section id="panel-snapshot" class="grid-2 hidden">
+      <article class="card">
+        <div class="section-head">
+          <h3 class="section-title">破 14% 深度老龄当年：2021 不变价人均 GDP</h3>
+          <p class="section-desc">启用 is_preferred_pop_scope == true 与 tau_14pct == 0，剔除通胀与新加坡 163.6 万外劳稀释。</p>
+        </div>
+        <div id="snap-bars" class="stack"></div>
+      </article>
+      <article class="card">
+        <div class="section-head">
+          <h3 class="section-title">新加坡居民 56 年老化与生育率剪刀差</h3>
+          <p class="section-desc">实时直连 SingStat M810011 + M810091（1970–2025），2025 年居民 65+ 达 18.78%、TFR 降至 0.87。</p>
+        </div>
+        <div id="snap-svg"></div>
+      </article>
+    </section>
+
+    <footer class="site-footer">
+      <span>Global &amp; China Aging Society Data Hub · Public Open Repository · R25 mm Enforced</span>
+      <span id="live-sync-status">静态数据与 Pages JSON 同步就绪</span>
+    </footer>
+  </main>
+
+  <script>
+    const DATASETS = [
+      { name: "macro_historical_panel.csv", domains: "D01, D03–D07", rows: 904, cols: 46, years: "1970–2025", countries: "15 国 + SGP 居民 56 年 + CHN NBS", pk: "(iso3, pop_scope, year)", tags: { g: 64, y: 840, w: 0 }, freq: "年度（Annual）", method: "World Bank WDI REST + SingStat M810011/M810091 实时 API + 中国公报", desc: "15 国核心宏观与人口实绩主面板，含 2021 不变价 PPP、本币不变价与多口径 tau_14pct 偏移轴。" },
+      { name: "macro_projections_2026_2050.csv", domains: "D01", rows: 375, cols: 23, years: "2026E–2050E", countries: "15 国全覆盖", pk: "(iso3, pop_scope, year)", tags: { g: 0, y: 0, w: 375 }, freq: "双年随 UN WPP 修订", method: "World Bank Population Projections API (source=40)", desc: "物理隔离的远期预测表（100% is_projection=True 与 ⚠ 标记），严禁与历史实绩混算。" },
+      { name: "aging_stage_milestones.csv", domains: "D01", rows: 18, cols: 28, years: "1970–2050E", countries: "15 国 + 新/中子分母", pk: "(iso3, pop_scope)", tags: { g: 3, y: 13, w: 2 }, freq: "年度随主面板重算", method: "由主面板与预测表派生计算 + 官方公报校准", desc: "7% / 14% / 21% / 28% 拐点年份、倍增耗时及新加坡三分母对比字典。" },
+      { name: "who_hale_unhealthy_years.csv", domains: "D05", rows: 360, cols: 22, years: "2000–2023", countries: "15 国全覆盖", pk: "(iso3, pop_scope, year)", tags: { g: 0, y: 360, w: 0 }, freq: "年度 / GHE 周期修订", method: "WHO GHO OData API (WHOSIS_000001/02/07/15)", desc: "出生与 60 岁总预期寿命（LE）、健康预期寿命（HALE）与带病生存期（LE - HALE），单源标 🟡。" },
+      { name: "micro_institutional_benchmarks.csv", domains: "D01–D07", rows: 74, cols: 28, years: "1980–2039", countries: "11 国（含归档 FIN）", pk: "(record_id)", tags: { g: 69, y: 4, w: 1 }, freq: "年度公报 / 3–5 年专项调查", method: "仓内脱敏种子幂等编译，附 source_tier 分类", desc: "原子 3 字母 ISO3 微观基准：物理分列财富均值 vs 中位数、净替代率、户均独居与高龄就业。" },
+      { name: "upper_commercial_ergonomics.csv", domains: "U01", rows: 12, cols: 21, years: "现行国标 / 2024–2026", countries: "CHN, JPN, SGP", pk: "(benchmark_id)", tags: { g: 5, y: 7, w: 0 }, freq: "国标与补贴目录修订触发", method: "住建部国标、HDB EASE 与日本自治体公开目录整理", desc: "100% 公开护工薪资锚点、适老改造补贴与住宅通行/适老硬件全毫米（mm）公差。" },
+      { name: "policy_events.json", domains: "D08", rows: 7, cols: 14, years: "1995–2029", countries: "CHN, DEU, JPN, SGP, SWE", pk: "(event_id)", tags: { g: 7, y: 0, w: 0 }, freq: "重大立法事件驱动", method: "各国官方立法库结构化编目", desc: "德/日长护险、瑞典 Maxtaxa 封顶、新加坡 HDB LBS 与延退、中国渐进延退里程碑。" }
+    ];
+
+    const SOURCES = [
+      { org: "World Bank WDI & Projections", host: "api.worldbank.org", c: "全部 15 国", freq: "年度 / 预测双年", fk: "annual", method: "实时 REST API（免密）", mk: "live_api", tier: "multilateral", tbl: "历史主表、预测表、拐点表", tag: "🟡 / ⚠" },
+      { org: "WHO Global Health Observatory", host: "ghoapi.azureedge.net", c: "全部 15 国", freq: "年度 / GHE 周期", fk: "annual", method: "实时 OData API（免密）", mk: "live_api", tier: "multilateral", tbl: "who_hale_unhealthy_years", tag: "🟡" },
+      { org: "新加坡统计局 SingStat TableBuilder", host: "tablebuilder.singstat.gov.sg", c: "SGP", freq: "年度（每年 9 月）", fk: "annual", method: "实时 JSON API（M810011/M810091）", mk: "live_api", tier: "official_stat_agency", tbl: "历史主表 56 年居民序列", tag: "🟢" },
+      { org: "中国国家统计局 & 卫健委", host: "stats.gov.cn / nhc.gov.cn", c: "CHN", freq: "年度（2 月公报）+ 10 年普查", fk: "annual", method: "官方公报双源固化", mk: "curated_seed", tier: "official_stat_agency", tbl: "历史主表 NBS 序列、拐点表", tag: "🟢" },
+      { org: "中国人社部 & 财政部", host: "mohrss.gov.cn / mof.gov.cn", c: "CHN", freq: "年度公报与社保决算", fk: "annual", method: "官方公报固化", mk: "curated_seed", tier: "official_stat_agency", tbl: "微观表、政策轴", tag: "🟢" },
+      { org: "中国人民银行调查统计司", host: "pbc.gov.cn", c: "CHN", freq: "不定期专项调查（2019）", fk: "multi_year", method: "专项报告固化（单源标 🟡）", mk: "curated_seed", tier: "official_stat_agency", tbl: "微观表（城镇家庭资产）", tag: "🟡" },
+      { org: "日本总务省 / e-Stat（含 METI）", host: "stat.go.jp / e-stat.go.jp", c: "JPN", freq: "年度家计调查 + 5 年普查", fk: "multi_year", method: "官方卷表固化（支持免费 AppID）", mk: "curated_seed", tier: "official_stat_agency", tbl: "微观表、U01", tag: "🟢" },
+      { org: "日本厚劳省 / 国税厅 / 国土交通省", host: "mhlw.go.jp / nta.go.jp / mlit.go.jp", c: "JPN", freq: "年度报告 + 5 年精算验证", fk: "annual", method: "官方省厅统计固化", mk: "curated_seed", tier: "official_stat_agency", tbl: "微观表、政策轴", tag: "🟢" },
+      { org: "日本金融广报委 & 内阁府", host: "shiruporuto.jp / cao.go.jp", c: "JPN", freq: "年度调查与白书", fk: "annual", method: "官方年报交叉固化", mk: "curated_seed", tier: "official_stat_agency", tbl: "微观表（金融资产均值/中位数）", tag: "🟢" },
+      { org: "新加坡 MOH / NPTD / CPF / MOM / HDB", host: "moh.gov.sg / cpf.gov.sg / mom.gov.sg / hdb.gov.sg", c: "SGP", freq: "年度报告 + 法令更新", fk: "annual", method: "法定机构官网交叉固化", mk: "curated_seed", tier: "official_stat_agency", tbl: "历史主表、微观表、U01、政策轴", tag: "🟢" },
+      { org: "OECD & Eurostat & UN DESA", host: "oecd.org / ec.europa.eu / population.un.org", c: "欧美日韩新中", freq: "双年（PAG/WPP）+ 5 年 HBS", fk: "multi_year", method: "官方数据浏览器交叉固化", mk: "curated_seed", tier: "multilateral", tbl: "微观表（替代率/长护/独居）", tag: "🟢" },
+      { org: "欧美北欧韩国国家统计局", host: "bls.gov / bea.gov / scb.se / statbank.dk / kostat.go.kr / destatis.de / insee.fr / ons.gov.uk", c: "USA, SWE, DNK, FIN, KOR, DEU, FRA, GBR", freq: "年度 / 5 年普查 / 月度 CPI", fk: "annual", method: "各国官方表交叉固化", mk: "curated_seed", tier: "official_stat_agency", tbl: "微观表", tag: "🟢" },
+      { org: "各国官方立法与建筑工程国标库", host: "std.samr.gov.cn / laws.e-gov.go.jp / riksdagen.se / codes.iccsafe.org", c: "CHN, JPN, SWE, DEU", freq: "法规与国标修订驱动", fk: "event_driven", method: "法定条文核验编目", mk: "curated_seed", tier: "official_stat_agency", tbl: "policy_events、U01 (mm)", tag: "🟢" },
+      { org: "北京大学 CHARLS & CFPS", host: "charls.pku.edu.cn / cfpsdata.pku.edu.cn", c: "CHN", freq: "2–3 年一轮追踪", fk: "multi_year", method: "仅聚合统计入库（严禁原始个案）", mk: "curated_seed", tier: "academic_panel", tbl: "微观表、U01 照护成本", tag: "🟡 / ⚠" },
+      { org: "日本惣菜协会 & 韩国统合物流协会", host: "nsouzai-kyoukai.or.jp / koila.or.kr", c: "JPN, KOR", freq: "年度行业白皮书", fk: "annual", method: "已打标 industry_association", mk: "curated_seed", tier: "industry_association", tbl: "微观表 2 行", tag: "🟢 (行业)" },
+      { org: "【二期按需】Eurostat JSON & 日本 e-Stat", host: "ec.europa.eu/eurostat/api/... · api.e-stat.go.jp", c: "欧 5 国 / JPN", freq: "年度 / 5 年周期", fk: "multi_year", method: "已实测 HTTP 200 按需启用", mk: "phase2_optional", tier: "official_stat_agency", tbl: "P2-01 / P2-04 扩展", tag: "按需触发" },
+      { org: "【二期按需】OECD SOCX / IMF / APRA", host: "oecd.org / imf.org / apra.gov.au", c: "15 国 / AUS", freq: "年度（WAF 返回 403）", fk: "annual", method: "人工导出 CSV + SHA-256 暂存", mk: "phase2_optional", tier: "multilateral", tbl: "P2-05 / 澳洲 Super 单点对比", tag: "按需触发" }
+    ];
+
+    const RESEARCH = [
+      { title: "方向 1｜高龄预防性储蓄死锁与尾部医疗风险", hub: "micro_institutional_benchmarks + macro_historical_panel (health_oop_pct_chex)", hyp: "检验中国高龄低消费究竟是文化偏好，还是高自付医疗与长寿耗竭风险驱动的理性预防性储蓄。", papers: [
+        { j: "Journal of Political Economy (JPE), 2010", t: "Why Do the Elderly Save? The Role of Medical Expenses", a: "De Nardi, French & Jones (118:1, pp. 39–75)", doi: "10.1086/651674", f: "证明晚年不可预测的医疗与护理支出是高龄老人死守本金的首要动因。" },
+        { j: "J. Japanese & International Economies, 2019", t: "The wealth decumulation behavior of the retired elderly in Japan", a: "Niimi & Horioka (Vol. 51, pp. 52–63)", doi: "10.1016/j.jjie.2018.10.002", f: "量化日本退休老人极慢去储蓄，直接交叉印证本仓日本 60→80+ 资产黏性。" }
+      ]},
+      { title: "方向 2｜长期护理保险对家庭照护与消费的溢出释放", hub: "policy_events (德/日/瑞/中长护政策) + upper_commercial_ergonomics (住家护工薪资)", hyp: "验证公共长护险能否降低子女照护退工率并释放家庭消费预算。", papers: [
+        { j: "Journal of Health Economics (JHE), 2017", t: "Spillover effect of Japanese long-term care insurance as an employment promotion policy for family caregivers", a: "Fu, Noguchi, Kawamura, Takahashi & Tamiya (Vol. 56)", doi: "10.1016/j.jhealeco.2017.09.011", f: "实证日本 2000 年介护险显著提升家庭照护者劳动参与率，2006 给付收紧后效应衰减。" },
+        { j: "Social Science & Medicine, 2022", t: "Long-term care insurance and the well-being of older adults and their families: Evidence from China", a: "Lei, Bai, Hong & Liu (Vol. 296, 114745)", doi: "10.1016/j.socscimed.2022.114745", f: "基于 CHARLS 与中国多城长护险试点 DiD，证实显著降低自付支出与非正式照护负担。" }
+      ]},
+      { title: "方向 3｜强制个人养老金提取摩擦与住房净值变现", hub: "micro_institutional_benchmarks (CPF/HDB LBS/中国房产锁死) + policy_events", hyp: "对比新加坡政府兜底 HDB 屋契回购与欧美商业反向按揭，评估中国城镇房产变现路径。", papers: [
+        { j: "Management Science, 2020", t: "Age of Decision: Pension Savings Withdrawal and Consumption and Debt Response", a: "Agarwal, Pan & Qian (66:1, pp. 43–69)", doi: "10.1287/mnsc.2018.3148", f: "基于新加坡 CPF 55 岁提取自然实验，揭示流动性受限群体提取消费跃升与活期滞留摩擦。" },
+        { j: "The Journal of Finance, 2017", t: "Reverse Mortgage Loans: A Quantitative Analysis", a: "Nakajima & Telyukova (72:2, pp. 911–950)", doi: "10.1111/jofi.12489", f: "量化解释商业反向抵押贷款低渗透率，反衬新加坡 HDB LBS 政府回购制度优势。" }
+      ]},
+      { title: "方向 4｜健康寿命（LE - HALE）与「前瞻年龄」重校准", hub: "who_hale_unhealthy_years (15 国 360 行) + aging_stage_milestones", hyp: "用剩余预期寿命与 60 岁带病期重估真实老龄负担与居家防跌倒硬件刚需窗口。", papers: [
+        { j: "Nature, 2005", t: "Average remaining lifetimes can increase as human populations age", a: "Sanderson & Scherbov (435:7043, pp. 811–813)", doi: "10.1038/nature03593", f: "提出「前瞻年龄」概念，证明静态 65+ 占比会高估健康长寿社会的实际抚养压力。" },
+        { j: "The Lancet, 2022", t: "The path to healthy ageing in China: a Peking University–Lancet Commission", a: "Chen, Giles, Yao, Yip, Zhao et al. (400:10367)", doi: "10.1016/S0140-6736(22)01546-X", f: "系统交叉印证中国城乡失能与慢病扩期鸿沟，锚定本仓 D05 与 U01 适老硬件介入窗口。" }
+      ]},
+      { title: "方向 5｜老龄化与自动化/机器人替代的结构化边界", hub: "macro_historical_panel (抚养比) + micro_institutional_benchmarks (制造业留存 / MDW 外佣)", hyp: "验证老龄化倒逼工业机器人普及的机制与非结构化居家照护替代的物理天花板。", papers: [
+        { j: "The Review of Economic Studies, 2022", t: "Demographics and Automation", a: "Acemoglu & Restrepo (89:1, pp. 1–44)", doi: "10.1093/restud/rdab031", f: "跨国实证中年制造业劳动力老化强驱动工业机器人部署，但替代高度集中于结构化工业产线。" }
+      ]},
+      { title: "方向 6｜老龄化财富供需、长期低利率与东亚储蓄率", hub: "macro_historical_panel (国民储蓄率 / 消费率 / 实际利率)", hyp: "验证东亚高速老龄化对长期自然利率下行与居民最终消费率的结构性宏观约束。", papers: [
+        { j: "The Review of Economic Studies / NBER w29161", t: "Demographics, Wealth, and Global Imbalances in the Twenty-First Century", a: "Auclert, Malmberg, Martenet & Rognlie", doi: "10.1093/restud/rdag103", f: "多国一般均衡模型预测 21 世纪东亚老龄化将持续推高财富/GDP 比并压低长期自然利率。" }
+      ]}
+    ];
+
+    const TAU14 = [
+      { iso: "SGP", name: "新加坡（居民 · 2019）", v: 120678, rel: "174.59%", c: "var(--ui-chart-2)" },
+      { iso: "KOR", name: "韩国（全口径 · 2018）", v: 48834, rel: "72.10%", c: "var(--ui-chart-3)" },
+      { iso: "JPN", name: "日本（全口径 · 1994）", v: 37353, rel: "80.25%", c: "var(--ui-chart-1)" },
+      { iso: "CHN", name: "中国（统计局 · 2021）", v: 20843, rel: "29.18%", c: "var(--ui-chart-6)" },
+      { iso: "THA", name: "泰国（全口径 · 2022）", v: 20768, rel: "28.52%", c: "var(--ui-chart-4)" }
+    ];
+
+    const SGP_PTS = [
+      { y: 1970, p: 3.38, t: 3.07 }, { y: 1980, p: 4.86, t: 1.82 }, { y: 1990, p: 6.02, t: 1.83 },
+      { y: 1999, p: 6.98, t: 1.47 }, { y: 2010, p: 9.01, t: 1.15 }, { y: 2015, p: 11.78, t: 1.24 },
+      { y: 2019, p: 14.45, t: 1.14 }, { y: 2022, p: 16.56, t: 1.04 }, { y: 2025, p: 18.78, t: 0.87 }
+    ];
+
+    // Theme Toggle
+    const themeBtn = document.getElementById("theme-toggle");
+    themeBtn.addEventListener("click", () => {
+      const root = document.documentElement;
+      const isDark = root.getAttribute("data-theme") === "dark";
+      root.setAttribute("data-theme", isDark ? "light" : "dark");
+      themeBtn.textContent = isDark ? "切换深色" : "切换浅色";
+    });
+
+    // Tab Navigation
+    document.querySelectorAll(".seg-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const target = btn.dataset.tab;
+        document.querySelectorAll(".seg-btn").forEach(b => b.setAttribute("aria-selected", String(b === btn)));
+        ["datasets", "sources", "research", "snapshot"].forEach(id => {
+          document.getElementById(`panel-${id}`).classList.toggle("hidden", id !== target);
+        });
+      });
+    });
+
+    // Render Datasets
+    document.getElementById("panel-datasets").innerHTML = DATASETS.map((d, i) => {
+      const tot = d.tags.g + d.tags.y + d.tags.w;
+      const gp = ((d.tags.g / tot) * 100).toFixed(1), yp = ((d.tags.y / tot) * 100).toFixed(1), wp = ((d.tags.w / tot) * 100).toFixed(1);
+      return `
+        <details class="ds-card" ${i === 0 ? "open" : ""}>
+          <summary>
+            <div>
+              <strong class="mono">${d.name}</strong>
+              <span class="badge badge-accent" style="margin-left:8px">${d.domains}</span>
+              <div style="color:var(--ui-label-secondary); font-size:var(--ui-text-footnote); margin-top:4px">${d.desc}</div>
+            </div>
+            <div class="tabular" style="text-align:right">
+              <strong>${d.rows} 行 × ${d.cols} 列</strong>
+              <div style="color:var(--ui-label-secondary); font-size:var(--ui-text-caption-1)">${d.years}</div>
+            </div>
+          </summary>
+          <div class="ds-body">
+            <div class="meta-grid">
+              <div><div style="color:var(--ui-label-secondary)">主键</div><strong class="mono">${d.pk}</strong></div>
+              <div><div style="color:var(--ui-label-secondary)">覆盖范围</div><strong>${d.countries}</strong></div>
+              <div><div style="color:var(--ui-label-secondary)">更新频率</div><strong>${d.freq}</strong></div>
+              <div><div style="color:var(--ui-label-secondary)">抓取方式</div><strong>${d.method}</strong></div>
+            </div>
+            <div>
+              <div class="tabular" style="display:flex; justify-content:space-between; margin-bottom:6px; color:var(--ui-label-secondary)">
+                <span>可信度构成</span><span>🟢 ${d.tags.g} (${gp}%) · 🟡 ${d.tags.y} (${yp}%) · ⚠ ${d.tags.w} (${wp}%)</span>
+              </div>
+              <div class="bar-track">
+                <div style="width:${gp}%; background:var(--ui-status-success)"></div>
+                <div style="width:${yp}%; background:var(--ui-status-warning)"></div>
+                <div style="width:${wp}%; background:var(--ui-status-danger)"></div>
+              </div>
+            </div>
+          </div>
+        </details>
+      `;
+    }).join("");
+
+    // Render Sources
+    function renderSources() {
+      const q = document.getElementById("f-q").value.trim().toLowerCase();
+      const mk = document.getElementById("f-method").value;
+      const fk = document.getElementById("f-freq").value;
+      const tk = document.getElementById("f-tier").value;
+      const rows = SOURCES.filter(s =>
+        (mk === "ALL" || s.mk === mk) &&
+        (fk === "ALL" || s.fk === fk) &&
+        (tk === "ALL" || s.tier === tk) &&
+        (!q || `${s.org} ${s.host} ${s.c} ${s.tbl} ${s.method}`.toLowerCase().includes(q))
+      );
+      document.getElementById("src-counter").textContent = `当前显示 ${rows.length} / ${SOURCES.length} 组权威来源集群`;
+      document.getElementById("src-tbody").innerHTML = rows.map(s => {
+        const cls = s.mk === "live_api" ? "badge-ok" : s.mk === "phase2_optional" ? "badge-warn" : "badge-accent";
+        return `
+          <tr>
+            <td><strong>${s.org}</strong><div class="mono" style="color:var(--ui-label-secondary); font-size:var(--ui-text-caption-1)">${s.host}</div></td>
+            <td>${s.c}</td>
+            <td style="color:var(--ui-label-secondary)">${s.freq}</td>
+            <td><span class="badge ${cls}">${s.method}</span></td>
+            <td style="color:var(--ui-label-secondary)">${s.tbl}</td>
+            <td style="white-space:nowrap; font-weight:600">${s.tag}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+    ["f-q", "f-method", "f-freq", "f-tier"].forEach(id => {
+      document.getElementById(id).addEventListener("input", renderSources);
+      document.getElementById(id).addEventListener("change", renderSources);
+    });
+    renderSources();
+
+    // Render Research
+    document.getElementById("panel-research").innerHTML = RESEARCH.map(r => `
+      <article class="card stack">
+        <div>
+          <h3 class="section-title">${r.title}</h3>
+          <p class="section-desc">${r.hyp}</p>
+          <div style="margin-top:8px; font-size:var(--ui-text-caption-1); color:var(--ui-label-secondary)"><strong>绑定本仓：</strong>${r.hub}</div>
+        </div>
+        ${r.papers.map(p => `
+          <div class="paper-box">
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:6px; font-size:var(--ui-text-caption-1)">
+              <strong style="color:var(--ui-accent)">${p.j}</strong>
+              <a class="paper-link mono" href="https://doi.org/${p.doi}" target="_blank" rel="noopener noreferrer">DOI: ${p.doi} ↗</a>
+            </div>
+            <strong>${p.t}</strong>
+            <div style="font-size:var(--ui-text-caption-1); color:var(--ui-label-secondary)">${p.a}</div>
+            <div style="font-size:var(--ui-text-footnote)">${p.f}</div>
+          </div>
+        `).join("")}
+      </article>
+    `).join("");
+
+    // Render Snapshots
+    document.getElementById("snap-bars").innerHTML = TAU14.map(it => {
+      const pct = Math.max(8, (it.v / 125000) * 100).toFixed(1);
+      return `
+        <div>
+          <div class="tabular" style="display:flex; justify-content:space-between; font-size:var(--ui-text-footnote); margin-bottom:4px">
+            <strong>${it.name}</strong>
+            <span class="mono"><strong>${it.v.toLocaleString("en-US")} Intl$</strong> (${it.rel} USA)</span>
+          </div>
+          <div class="bar-track" style="height:10px">
+            <div style="width:${pct}%; background:${it.c}"></div>
+          </div>
+        </div>
+      `;
+    }).join("");
+
+    const W = 500, H = 220, pL = 36, pR = 36, pT = 22, pB = 30;
+    const xs = y => pL + ((y - 1970) / 55) * (W - pL - pR);
+    const y65 = v => H - pB - (v / 22) * (H - pT - pB);
+    const yt = v => H - pB - (v / 3.5) * (H - pT - pB);
+    const d65 = SGP_PTS.map((o, i) => `${i ? "L" : "M"}${xs(o.y).toFixed(1)},${y65(o.p).toFixed(1)}`).join(" ");
+    const dt = SGP_PTS.map((o, i) => `${i ? "L" : "M"}${xs(o.y).toFixed(1)},${yt(o.t).toFixed(1)}`).join(" ");
+    document.getElementById("snap-svg").innerHTML = `
+      <svg viewBox="0 0 ${W} ${H}" style="width:100%; height:auto; display:block" role="img" aria-label="新加坡居民老化曲线">
+        <line x1="${pL}" y1="${y65(14).toFixed(1)}" x2="${W - pR}" y2="${y65(14).toFixed(1)}" stroke="var(--ui-separator-opaque)" stroke-dasharray="4 4" />
+        <text x="${pL + 4}" y="${(y65(14) - 5).toFixed(1)}" fill="var(--ui-label-secondary)" font-size="12">14% 深度老龄线 (2019)</text>
+        <path d="${d65}" fill="none" stroke="var(--ui-chart-1)" stroke-width="2.5" stroke-linecap="round" />
+        <path d="${dt}" fill="none" stroke="var(--ui-chart-6)" stroke-width="2.2" stroke-dasharray="6 3" stroke-linecap="round" />
+        ${SGP_PTS.filter(o => [1970, 1999, 2019, 2025].includes(o.y)).map(o => `
+          <circle cx="${xs(o.y).toFixed(1)}" cy="${y65(o.p).toFixed(1)}" r="4" fill="var(--ui-chart-1)" />
+          <text x="${xs(o.y).toFixed(1)}" y="${H - 8}" text-anchor="middle" fill="var(--ui-label-secondary)" font-size="12">${o.y}</text>
+        `).join("")}
+        <text x="${xs(2025) - 4}" y="${(y65(18.78) - 8).toFixed(1)}" text-anchor="end" fill="var(--ui-chart-1)" font-size="12" font-weight="700">65+: 18.78%</text>
+        <text x="${xs(2025) - 4}" y="${(yt(0.87) + 14).toFixed(1)}" text-anchor="end" fill="var(--ui-chart-6)" font-size="12" font-weight="700">TFR: 0.87</text>
+      </svg>
+    `;
+
+    // Live sync check against deployed Pages JSON when served over HTTP(S)
+    fetch("./api/v1/index.json").then(r => r.ok ? r.json() : null).then(m => {
+      if (m && m.version) {
+        document.getElementById("live-ver").textContent = `v${m.version}`;
+        document.getElementById("live-sync-status").textContent = `已实时连接 Pages API · canonical_sha256: ${m.canonical_sha256 || "ok"}`;
+      }
+    }).catch(() => {});
+  </script>
+</body>
+</html>
