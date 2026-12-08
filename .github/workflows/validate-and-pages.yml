@@ -13,7 +13,7 @@ concurrency:
 
 jobs:
   validate-data-integrity:
-    name: Validate 6 Gates, Manifest Parity & Regression Tests
+    name: Validate 6 Gates, Manifest Parity & Package Pages Artifact
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -39,41 +39,28 @@ jobs:
           python tools/validate_repo.py
           python -m unittest discover -s tests -p "test_*.py" -v
 
+      - name: Configure GitHub Pages
+        if: github.repository == 'yunhaocheng1994-stack/global-aging-data-hub' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        uses: actions/configure-pages@v5
+
+      - name: Upload validated dist/ as GitHub Pages artifact
+        if: github.repository == 'yunhaocheng1994-stack/global-aging-data-hub' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: "./dist"
+
   deploy-pages:
-    name: Deploy Static API, JS Bundle & Parquet to GitHub Pages
+    name: Deploy Validated Static API, JS Bundle & Parquet to GitHub Pages
     runs-on: ubuntu-latest
     needs: validate-data-integrity
     if: github.repository == 'yunhaocheng1994-stack/global-aging-data-hub' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     permissions:
-      contents: read
       pages: write
       id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Set up Python 3.12
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-
-      - name: Install dependencies from requirements.txt
-        run: pip install -r requirements.txt
-
-      - name: Build fresh dist/ artifacts (JSON API, JS Bundle & Parquet)
-        run: python tools/build_dist.py
-
-      - name: Configure GitHub Pages
-        uses: actions/configure-pages@v5
-
-      - name: Upload dist/ as GitHub Pages static site
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: "./dist"
-
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
